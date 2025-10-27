@@ -24,6 +24,7 @@ import AllCollectionsPage from './main/collections/allCollectionsPage';
 import CollectionPage from './main/collections/collectionPage';
 import NewCollectionPage from './main/collections/newCollectionPage';
 import AuthZeroLogin from './auth/authZeroLogin';
+import AuthCallback from './main/authCallback';
 
 const ProtectedRoute = ({
   user,
@@ -55,6 +56,7 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
         <Route path='/' element={<AuthZeroLogin />} />
         <Route path='/signup' element={<Signup />} />
         <Route path='/oldlogin' element={<Login />} />
+        <Route path='/callback' element={<AuthCallback />} />
         {/* Protected Routes */}
         {
           <Route
@@ -62,7 +64,8 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
               <ProtectedRoute user={user} socket={socket}>
                 <Layout />
               </ProtectedRoute>
-            }>
+            }
+          >
             <Route path='/home' element={<QuestionPage />} />
             <Route path='tags' element={<TagPage />} />
             <Route path='/messaging' element={<MessagingPage />} />

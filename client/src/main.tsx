@@ -11,7 +11,7 @@ root.render(
     domain='dev-0vmzabint0oawnri.us.auth0.com'
     clientId='toryIJ8RauD1t1aaYsmNamuwIdVOeFMm'
     authorizationParams={{
-      redirect_uri: window.location.origin,
+      redirect_uri: window.location.origin + '/callback',
     }}
   >
     <StrictMode>
