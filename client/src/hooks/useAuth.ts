@@ -14,6 +14,7 @@ import { createUser, loginUser } from '../services/userService';
  *   - password: The current value of the password input.
  *   - passwordConfirmation: The current value of the password confirmation input (for signup).
  *   - showPassword: Boolean indicating whether the password is visible.
+ *   - agreedToTerms: Boolean indicating whether the user has agreed to terms of service.
  *   - err: The current error message, if any.
  *   - handleInputChange: Function to handle changes in input fields.
  *   - handleSubmit: Function to handle form submission.
@@ -24,6 +25,7 @@ const useAuth = (authType: 'login' | 'signup') => {
   const [password, setPassword] = useState<string>('');
   const [passwordConfirmation, setPasswordConfirmation] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [err, setErr] = useState<string>('');
   const { setUser } = useLoginContext();
   const navigate = useNavigate();
@@ -33,6 +35,13 @@ const useAuth = (authType: 'login' | 'signup') => {
    */
   const togglePasswordVisibility = () => {
     setShowPassword(prevState => !prevState);
+  };
+
+  /**
+   * Toggles user's agreement to Terms of Serivce
+   */
+  const toggleUserTermsOfService = () => {
+    setAgreedToTerms(prevState => !prevState);
   };
 
   /**
@@ -93,7 +102,11 @@ const useAuth = (authType: 'login' | 'signup') => {
 
     try {
       if (authType === 'signup') {
-        user = await createUser({ username, password });
+        if (agreedToTerms) {
+          user = await createUser({ username, password });
+        } else {
+          throw new Error('You must agree to the Terms of Service');
+        }
       } else if (authType === 'login') {
         user = await loginUser({ username, password });
       } else {
@@ -112,10 +125,12 @@ const useAuth = (authType: 'login' | 'signup') => {
     password,
     passwordConfirmation,
     showPassword,
+    agreedToTerms,
     err,
     handleInputChange,
     handleSubmit,
     togglePasswordVisibility,
+    toggleUserTermsOfService,
   };
 };
 
