@@ -24,6 +24,9 @@ import AllCollectionsPage from './main/collections/allCollectionsPage';
 import CollectionPage from './main/collections/collectionPage';
 import NewCollectionPage from './main/collections/newCollectionPage';
 import AdminPage from './main/adminPage';
+import AuthZeroLogin from './auth/authZeroLogin';
+import AuthCallback from './main/authCallback';
+import TermsOfServicePage from './auth/termsOfServicePage';
 
 const ProtectedRoute = ({
   user,
@@ -52,8 +55,11 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
     <LoginContext.Provider value={{ setUser }}>
       <Routes>
         {/* Public Route */}
-        <Route path='/' element={<Login />} />
+        <Route path='/' element={<AuthZeroLogin />} />
         <Route path='/signup' element={<Signup />} />
+        <Route path='/oldlogin' element={<Login />} />
+        <Route path='/tos' element={<TermsOfServicePage />} />
+        <Route path='/callback' element={<AuthCallback />} />
         {/* Protected Routes */}
         {
           <Route
