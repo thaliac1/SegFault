@@ -1,14 +1,14 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import { useNavigate } from 'react-router-dom';
+//import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { getUserByUsername } from '../services/userService';
+//import { getUserByUsername } from '../services/userService';
 
 /**
  * Custom hook for handling an Auth0 login/signup callback.
  */
 const useAuthCallback = () => {
-  const { user, isAuthenticated, isLoading, getAccessTokenSilently } = useAuth0();
-  const navigate = useNavigate();
+  const { user, isAuthenticated, isLoading } = useAuth0();
+  //const navigate = useNavigate();
 
   // useEffect for new user and existing user auth handling, callback is to here
   useEffect(() => {
