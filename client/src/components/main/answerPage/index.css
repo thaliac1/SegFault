@@ -5,3 +5,8 @@
 .ansButton {
   margin: 2% 0 2% 2%;
 }
+
+.button-bar {
+  display:flex; 
+  flex-direction:row;
+}

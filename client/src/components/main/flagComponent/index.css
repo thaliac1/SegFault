@@ -1,0 +1,19 @@
+.flag-container {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+}
+
+.flag-button {
+  margin-right: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+
+.flag-img {
+    width: 25px;
+    height: 25px;
+}

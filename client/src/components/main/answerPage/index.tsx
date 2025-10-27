@@ -5,6 +5,7 @@ import { Comment } from '../../../types/types';
 import './index.css';
 import QuestionBody from './questionBody';
 import VoteComponent from '../voteComponent';
+import FlagComponent from '../flagComponent';
 import CommentSection from '../commentSection';
 import useAnswerPage from '../../../hooks/useAnswerPage';
 
@@ -21,7 +22,10 @@ const AnswerPage = () => {
 
   return (
     <>
-      <VoteComponent question={question} />
+      <div className='button-bar'>
+        <VoteComponent question={question} />
+        <FlagComponent question={question} />
+      </div>
       <AnswerHeader ansCount={question.answers.length} title={question.title} />
       <QuestionBody
         views={question.views.length}
