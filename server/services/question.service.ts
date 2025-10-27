@@ -281,3 +281,50 @@ export const getCommunityQuestions = async (communityId: string): Promise<Databa
     return [];
   }
 };
+
+/**
+ * Reports a question by adding username to reportedBy array.
+ *
+ * @param qid - The question ID
+ * @param username - The username reporting the question
+ * @returns Success message or error
+ */
+export const reportQuestionService = async (
+  qid: string,
+  username: string,
+): Promise<{ msg: string } | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(qid);
+
+    if (!question) {
+      return { error: 'Question not found' };
+    }
+
+    // Add username to reportedBy if not already there
+    if (!question.reportedBy.includes(username)) {
+      question.reportedBy.push(username);
+      await question.save();
+    }
+
+    return { msg: 'Question reported successfully' };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};
+
+/**
+ * Fetches all reported questions (questions with non-empty reportedBy array).
+ *
+ * @returns The list of reported questions
+ */
+export const getReportedQuestions = async (): Promise<DatabaseQuestion[]> => {
+  try {
+    const questions = await QuestionModel.find({
+      reportedBy: { $exists: true, $ne: [] },
+    });
+
+    return questions;
+  } catch (error) {
+    return [];
+  }
+};
