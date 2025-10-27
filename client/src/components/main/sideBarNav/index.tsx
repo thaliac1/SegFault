@@ -79,12 +79,14 @@ const SideBarNav = () => {
         className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}>
         My Collections
       </NavLink>
-      <NavLink
-        to='/admin'
-        id='menu_admin'
-        className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}>
-        Admin
-      </NavLink>
+      {user.username === 'admin' && (
+        <NavLink
+          to='/admin'
+          id='menu_admin'
+          className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}>
+          Admin
+        </NavLink>
+      )}
     </div>
   );
 };
