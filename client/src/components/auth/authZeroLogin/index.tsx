@@ -1,20 +1,20 @@
 import './index.css';
 import { Link } from 'react-router-dom';
-import useAuth from '../../../hooks/useAuth';
+// import useAuth from '../../../hooks/useAuth';
 
 /**
  * Renders an Auth0 login page
  */
 const AuthZeroLogin = () => {
-  const {
-    username,
-    password,
-    showPassword,
-    err,
-    handleSubmit,
-    handleInputChange,
-    togglePasswordVisibility,
-  } = useAuth('login');
+  // const {
+  //   username,
+  //   password,
+  //   showPassword,
+  //   err,
+  //   handleSubmit,
+  //   handleInputChange,
+  //   togglePasswordVisibility,
+  // } = useAuth('login');
 
   return (
     <div className='container'>
