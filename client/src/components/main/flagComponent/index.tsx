@@ -1,5 +1,4 @@
 import './index.css';
-import useUserContext from '../../../hooks/useUserContext';
 import { PopulatedDatabaseQuestion } from '../../../types/types';
 
 /**
@@ -16,17 +15,14 @@ interface FlagProps {
  *
  * @param question - The question object containing question information.
  */
-const FlagComponent = ({question}: FlagProps) => {
-  const { user } = useUserContext();
-
+const FlagComponent = ({ question }: FlagProps) => {
   /**
    * Function to handle confirmation of flagging a question.
    */
   const handleFlag = async () => {
     try {
       if (question._id) {
-        if (confirm("Would you like to report this question?")) {
-          console.log('Question reported: ', question);
+        if (confirm('Would you like to report this question?')) {
           // Add functionality to flag a question in question.service
           // Call that function here
         }
@@ -35,13 +31,11 @@ const FlagComponent = ({question}: FlagProps) => {
       // Handle error
     }
   };
-  
 
   return (
     <div className='flag-container'>
-      <button 
-        className='flag-button'>
-        <img src='../img/flag-icon.png' className='flag-img' onClick={() => handleFlag()}/>
+      <button className='flag-button'>
+        <img src='../img/flag-icon.png' className='flag-img' onClick={() => handleFlag()} />
       </button>
     </div>
   );
