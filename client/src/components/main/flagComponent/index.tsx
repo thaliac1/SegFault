@@ -35,7 +35,7 @@ const FlagComponent = ({ question }: FlagProps) => {
   return (
     <div className='flag-container'>
       <button className='flag-button'>
-        <img src='../img/flag-icon.png' className='flag-img' onClick={() => handleFlag()} />
+        <img src='/images/flag-icon.png' className='flag-img' onClick={() => handleFlag()} />
       </button>
     </div>
   );
