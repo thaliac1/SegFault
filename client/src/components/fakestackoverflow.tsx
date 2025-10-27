@@ -56,6 +56,7 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
         <Route path='/' element={<AuthZeroLogin />} />
         <Route path='/signup' element={<Signup />} />
         <Route path='/oldlogin' element={<Login />} />
+        <Route path='/tos' element={<TermsOfServicePage />} />
         {/* Protected Routes */}
         {
           <Route
@@ -81,7 +82,6 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
             <Route path='/communities' element={<AllCommunitiesPage />} />
             <Route path='/new/community' element={<NewCommunityPage />} />
             <Route path='/communities/:communityID' element={<CommunityPage />} />
-            <Route path='/tos' element={<TermsOfServicePage />} />
           </Route>
         }
       </Routes>

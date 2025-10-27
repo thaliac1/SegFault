@@ -1,5 +1,5 @@
 import './index.css';
-import { NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 /**
  * Interface representing the props for the Terms of Service component.
@@ -22,7 +22,7 @@ const TermsOfServiceComponent = ({ checked, onClickFunction }: TermsOfServicePro
       <div className='terms_of_service'>
         <input type='checkbox' checked={checked} onClick={onClickFunction} />
         <p className='terms_of_service_text'>
-          I agree to the <NavLink to='/tos'>Terms of Service</NavLink> of FakeStackOverflow.
+          I agree to the <Link to='/tos'>Terms of Service</Link> of FakeStackOverflow.
         </p>
       </div>
     </>
