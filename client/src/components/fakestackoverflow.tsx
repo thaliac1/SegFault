@@ -54,6 +54,7 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
         {/* Public Route */}
         <Route path='/' element={<AuthZeroLogin />} />
         <Route path='/signup' element={<Signup />} />
+        <Route path='/oldlogin' element={<Login />} />
         {/* Protected Routes */}
         {
           <Route

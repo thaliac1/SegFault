@@ -23,6 +23,9 @@ const AuthZeroLogin = () => {
       <Link to='https://www.youtube.com/watch?v=dQw4w9WgXcQ' className='signup-link'>
         <h4>Pretend this is a Universal Login modal, or redirect link :)))) </h4>
       </Link>
+      <Link to='/oldlogin' className='old-login-link'>
+        <h4>Or use this old login link rn for testing </h4>
+      </Link>
     </div>
   );
 };
