@@ -12,8 +12,7 @@ root.render(
     clientId='toryIJ8RauD1t1aaYsmNamuwIdVOeFMm'
     authorizationParams={{
       redirect_uri: window.location.origin + '/callback',
-    }}
-  >
+    }}>
     <StrictMode>
       <App />
     </StrictMode>
