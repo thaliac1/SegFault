@@ -25,6 +25,7 @@ import CollectionPage from './main/collections/collectionPage';
 import NewCollectionPage from './main/collections/newCollectionPage';
 import AuthZeroLogin from './auth/authZeroLogin';
 import AuthCallback from './main/authCallback';
+import TermsOfServicePage from './auth/termsOfServicePage';
 
 const ProtectedRoute = ({
   user,
@@ -83,6 +84,7 @@ const FakeStackOverflow = ({ socket }: { socket: FakeSOSocket | null }) => {
             <Route path='/communities' element={<AllCommunitiesPage />} />
             <Route path='/new/community' element={<NewCommunityPage />} />
             <Route path='/communities/:communityID' element={<CommunityPage />} />
+            <Route path='/tos' element={<TermsOfServicePage />} />
           </Route>
         }
       </Routes>
