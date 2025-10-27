@@ -7,10 +7,12 @@ const TermsOfServicePage = () => {
   return (
     <div>
       <div>
-        <h2>Terms of Service</h2>
+        <h1 className='terms_of_service_title'>Terms of Service</h1>
       </div>
       <div>
-        <p>blah blah blah</p>
+        <h2 className='terms_of_service_header'>Header</h2>
+        <h3 className='terms_of_service_subheader'>Sub Header</h3>
+        <p className='terms_of_service_body'>blah blah blah</p>
       </div>
     </div>
   );
