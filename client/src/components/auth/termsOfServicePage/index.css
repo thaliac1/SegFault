@@ -1,18 +1,19 @@
 .terms_of_service_title {
-    margin-left: 10px;
-    font-size: 40px;
+  margin-left: 10px;
+  font-size: 40px;
 }
 
 .terms_of_service_header {
-    font-size: 30px;
-    margin-left: 10px;
+  font-size: 30px;
+  margin-left: 10px;
 }
 
 .terms_of_service_subheader {
-    font-size: 25px;
-    margin-left: 10px;
+  font-size: 25px;
+  margin-left: 10px;
 }
 
 .terms_of_service_body {
-    margin-left: 10px;
+  margin-left: 10px;
+  margin-left: 2em;
 }

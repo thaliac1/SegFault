@@ -10,7 +10,7 @@ const TermsOfServicePage = () => {
         <h1 className='terms_of_service_title'>Terms of Service</h1>
       </div>
       <div>
-        <p className='terms_of_service_intro'>
+        <p className='terms_of_service_body'>
           These terms are the full agreement between Fake Stack Overflow, Inc. (“Fake SO”) and you
           (“Customer”) regarding use of our services (“Services”). By using the Services, you agree
           to these terms, which may be updated anytime by posting new terms online.
@@ -42,38 +42,38 @@ const TermsOfServicePage = () => {
         </ul>
 
         <h3 className='terms_of_service_subheader'>3. Accounts and Responsibility</h3>
-        <p>
+        <p className='terms_of_service_body'>
           You, the customer, is responsible for managing your organization's users and activity
           within the Services. The person who creates the account must be authorized to agree to
           these terms on behalf of your organization.
         </p>
 
         <h3 className='terms_of_service_subheader'>4. Termination</h3>
-        <p>
+        <p className='terms_of_service_body'>
           This agreement stays in effect until your subscription ends or either party terminates it
           for a serious breach not fixed within 30 days. After termination, Fake SO has no further
           obligation to store or return your data unless required by law.
         </p>
 
         <h3 className='terms_of_service_subheader'>5. Confidentiality & Data Protection</h3>
-        <p>
+        <p className='terms_of_service_body'>
           Both parties agree to keep each other’s confidential information private and to follow all
           applicable data protection laws when handling personal data.
         </p>
         <h3 className='terms_of_service_subheader'>6. Warranties</h3>
-        <p>
+        <p className='terms_of_service_body'>
           The Services are provided “as is.” Fake SO makes no guarantees about uptime, performance,
           or fitness for a specific purpose. You promise to use the Services legally and only with
           content you have rights to.
         </p>
         <h3 className='terms_of_service_subheader'>7. Indemnification</h3>
-        <p>
+        <p className='terms_of_service_body'>
           You agree to protect Fake SO from claims related to your misuse of the Services. Fake SO
           will defend you against claims that its Services infringe someone else’s intellectual
           property rights.
         </p>
         <h3 className='terms_of_service_subheader'>8. Liability</h3>
-        <p>
+        <p className='terms_of_service_body'>
           FAKE SO IS NOT RESPONSIBLE FOR INDIRECT OR CONSEQUENTIAL DAMAGES, INCLUDING LOSS OF DATA,
           PROFITS, OR BUSINESS, EVEN IF ADVISED OF THE POSSIBILITY.
         </p>
