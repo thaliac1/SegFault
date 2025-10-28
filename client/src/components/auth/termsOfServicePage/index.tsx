@@ -10,9 +10,73 @@ const TermsOfServicePage = () => {
         <h1 className='terms_of_service_title'>Terms of Service</h1>
       </div>
       <div>
-        <h2 className='terms_of_service_header'>Header</h2>
-        <h3 className='terms_of_service_subheader'>Sub Header</h3>
-        <p className='terms_of_service_body'>blah blah blah</p>
+        <p className='terms_of_service_intro'>
+          These terms are the full agreement between Fake Stack Overflow, Inc. (“Fake SO”) and you
+          (“Customer”) regarding use of our services (“Services”). By using the Services, you agree
+          to these terms, which may be updated anytime by posting new terms online.
+        </p>
+        <h3 className='terms_of_service_subheader'>1. Definitions</h3>
+        <ul>
+          <li>Services: Fake SO's software and related tools.</li>
+          <li> Content: Anything you upload or create using the Services.</li>
+          <li> User: Anyone with an account under your organization. Subscription</li>
+          <li>
+            Term: The time period (monthly or annual) you’ve paid for. Documentation: Instructions
+            and materials provided by Fake SO.
+          </li>
+        </ul>
+
+        <h3 className='terms_of_service_subheader'>2. Use of Services</h3>
+        <ul>
+          <li>
+            License: Fake SO gives you a limited, non-exclusive right to use the Services for your
+            internal purposes during your subscription.
+          </li>
+          <li>Ownership: You keep rights to your Content; Fake SO keeps rights to the Services.</li>
+          <li> User: Anyone with an account.</li>
+          <li>
+            Restrictions: You may not share accounts, resell the Services, reverse engineer, or use
+            the Services for anything illegal or harmful.
+          </li>
+          <li>Usage Data: Fake SO may collect anonymous usage data to improve the Services.</li>
+        </ul>
+
+        <h3 className='terms_of_service_subheader'>3. Accounts and Responsibility</h3>
+        <p>
+          You, the customer, is responsible for managing your organization's users and activity
+          within the Services. The person who creates the account must be authorized to agree to
+          these terms on behalf of your organization.
+        </p>
+
+        <h3 className='terms_of_service_subheader'>4. Termination</h3>
+        <p>
+          This agreement stays in effect until your subscription ends or either party terminates it
+          for a serious breach not fixed within 30 days. After termination, Fake SO has no further
+          obligation to store or return your data unless required by law.
+        </p>
+
+        <h3 className='terms_of_service_subheader'>5. Confidentiality & Data Protection</h3>
+        <p>
+          Both parties agree to keep each other’s confidential information private and to follow all
+          applicable data protection laws when handling personal data.
+        </p>
+        <h3 className='terms_of_service_subheader'>6. Warranties</h3>
+        <p>
+          The Services are provided “as is.” Fake SO makes no guarantees about uptime, performance,
+          or fitness for a specific purpose. You promise to use the Services legally and only with
+          content you have rights to.
+        </p>
+        <h3 className='terms_of_service_subheader'>7. Indemnification</h3>
+        <p>
+          You agree to protect Fake SO from claims related to your misuse of the Services. Fake SO
+          will defend you against claims that its Services infringe someone else’s intellectual
+          property rights.
+        </p>
+        <h3 className='terms_of_service_subheader'>8. Liability</h3>
+        <p>
+          FAKE SO IS NOT RESPONSIBLE FOR INDIRECT OR CONSEQUENTIAL DAMAGES, INCLUDING LOSS OF DATA,
+          PROFITS, OR BUSINESS, EVEN IF ADVISED OF THE POSSIBILITY.
+        </p>
       </div>
     </div>
   );
