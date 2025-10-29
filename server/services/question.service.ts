@@ -300,6 +300,11 @@ export const reportQuestionService = async (
       return { error: 'Question not found' };
     }
 
+    // Initialize reportedBy if it doesn't exist
+    if (!question.reportedBy) {
+      question.reportedBy = [];
+    }
+
     // Add username to reportedBy if not already there
     if (!question.reportedBy.includes(username)) {
       question.reportedBy.push(username);

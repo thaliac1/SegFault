@@ -48,8 +48,8 @@ const ModeratorPage = () => {
             <div key={question._id.toString()} className='reported-question-item'>
               <QuestionView question={question} />
               <p className='report-count'>
-                Reported by {question.reportedBy.length}{' '}
-                {question.reportedBy.length === 1 ? 'user' : 'users'}
+                Reported by {question.reportedBy?.length || 0}{' '}
+                {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
               </p>
             </div>
           ))}
