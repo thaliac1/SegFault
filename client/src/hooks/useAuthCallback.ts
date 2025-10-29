@@ -49,7 +49,7 @@ const useAuthCallback = () => {
         navigate('/home');
       } else {
         // user is not authenticated, redirect to login
-        navigate('/login');
+        navigate('/');
       }
     };
 
