@@ -113,6 +113,7 @@ dist
 client/package-lock.json
 server/package-lock.json
 shared/package-lock.json
+package-lock.json
 
 # Stryker
 .stryker-tmp/
