@@ -14,6 +14,7 @@ import { Schema } from 'mongoose';
  * - `upVotes`: An array of usernames that have upvoted the question.
  * - `downVotes`: An array of usernames that have downvoted the question.
  * - `comments`: Comments that have been added to the question by users.
+ * -  reportedBy`: An array of usernames that have reported the question.
  */
 const questionSchema: Schema = new Schema(
   {
@@ -39,6 +40,7 @@ const questionSchema: Schema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'Community',
     },
+    reportedBy: [{ type: [String], default: [] }],
   },
   { collection: 'Question' },
 );

@@ -87,6 +87,14 @@ const SideBarNav = () => {
           Admin
         </NavLink>
       )}
+      {user.username === 'moderator' && (
+        <NavLink
+          to='/moderator'
+          id='menu_moderator'
+          className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}>
+          Moderator
+        </NavLink>
+      )}
     </div>
   );
 };

@@ -18,6 +18,8 @@ import {
   getCommunityQuestions,
   getQuestionsByOrder,
   saveQuestion,
+  reportQuestionService,
+  getReportedQuestions,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -238,6 +240,65 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Reports a question by adding the username to the reportedBy array.
+   *
+   * @param req - The request object containing qid and username of whoever reported the question.
+   * VoteRequest object contains all the information needed so it will be reused for this purpose.
+   * @param res - The response object used to send the result of the operation.
+   */
+  const reportQuestion = async (req: VoteRequest, res: Response): Promise<void> => {
+    const { qid, username } = req.body;
+
+    if (!qid || !username) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      const result = await reportQuestionService(qid, username);
+
+      if ('error' in result) {
+        throw new Error(result.error);
+      }
+
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error reporting question: ${(error as Error).message}`);
+    }
+  };
+
+  /**
+   * Retrieves all questions that have been reported by users.
+   * If there is an error, the HTTP response's status is updated.
+   *
+   * @param req The HTTP request object.
+   * @param res The HTTP response object used to send back the list of reported questions.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getReportedQuestionsRoute = async (req: express.Request, res: Response): Promise<void> => {
+    try {
+      const questions = await getReportedQuestions();
+
+      const populatedQuestions = await Promise.all(
+        questions.map(async question => {
+          const populatedQuestion = await populateDocument(question._id.toString(), 'question');
+
+          if ('error' in populatedQuestion) {
+            throw new Error(populatedQuestion.error);
+          }
+
+          return populatedQuestion;
+        }),
+      );
+
+      res.json(populatedQuestions);
+    } catch (err: unknown) {
+      res.status(500).send(`Error when fetching reported questions: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -245,6 +306,8 @@ const questionController = (socket: FakeSOSocket) => {
   router.post('/upvoteQuestion', upvoteQuestion);
   router.post('/downvoteQuestion', downvoteQuestion);
   router.get('/getCommunityQuestions/:communityId', getCommunityQuestionsRoute);
+  router.post('/reportQuestion', reportQuestion);
+  router.get('/getReportedQuestions', getReportedQuestionsRoute);
 
   return router;
 };

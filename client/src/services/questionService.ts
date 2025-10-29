@@ -106,6 +106,35 @@ const getCommunityQuestionsById = async (
   return res.data;
 };
 
+/**
+ * Function to report/flag a question.
+ *
+ * @param qid - The ID of the question to report.
+ * @param username - The username of the person reporting the question.
+ * @throws Error if there is an issue reporting the question.
+ */
+const reportQuestion = async (qid: string, username: string): Promise<void> => {
+  const data = { qid, username };
+  const res = await api.post(`${QUESTION_API_URL}/reportQuestion`, data);
+  if (res.status !== 200) {
+    throw new Error('Error while reporting the question');
+  }
+};
+
+/**
+ * Function to get all reported questions.
+ *
+ * @returns An array of questions that have been reported.
+ * @throws Error if there is an issue fetching reported questions.
+ */
+const getReportedQuestions = async (): Promise<PopulatedDatabaseQuestion[]> => {
+  const res = await api.get(`${QUESTION_API_URL}/getReportedQuestions`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching reported questions');
+  }
+  return res.data;
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -113,4 +142,6 @@ export {
   upvoteQuestion,
   downvoteQuestion,
   getCommunityQuestionsById,
+  reportQuestion,
+  getReportedQuestions,
 };

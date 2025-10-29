@@ -1,5 +1,7 @@
 import './index.css';
 import { PopulatedDatabaseQuestion } from '../../../types/types';
+import { reportQuestion } from '../../../services/questionService';
+import useUserContext from '../../../hooks/useUserContext';
 
 /**
  * Interface representing the props for the Flag component.
@@ -16,6 +18,7 @@ interface FlagProps {
  * @param question - The question object containing question information.
  */
 const FlagComponent = ({ question }: FlagProps) => {
+  const { user } = useUserContext();
   /**
    * Function to handle confirmation of flagging a question.
    */
@@ -23,12 +26,12 @@ const FlagComponent = ({ question }: FlagProps) => {
     try {
       if (question._id) {
         if (confirm('Would you like to report this question?')) {
-          // Add functionality to flag a question in question.service
-          // Call that function here
+          await reportQuestion(question._id.toString(), user.username);
+          alert('Question reported successfully');
         }
       }
     } catch (error) {
-      // Handle error
+      alert('Failed to report question');
     }
   };
 
