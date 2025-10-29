@@ -20,7 +20,7 @@ const useAuthCallback = () => {
     }
     // wrap logic in async function to allow await
     const authenticate = async () => {
-      if (user && isAuthenticated) {
+      if (user && user.sub && isAuthenticated) {
         // user is authenticated with Auth0, create in DB or login
 
         // create user identifier
