@@ -20,6 +20,7 @@ import {
   saveQuestion,
   reportQuestionService,
   getReportedQuestions,
+  hideQuestionService,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -299,6 +300,28 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Hides a reported/removed question by adding or setting the isHidden field
+   *
+   * @param req - The request object containing qid and username of whoever reported the question.
+   * VoteRequest object contains all the information needed so it will be reused for this purpose.
+   * @param res - The response object used to send the result of the operation.
+   */
+  const hideQuestionRoute = async (req: express.Request, res: Response): Promise<void> => {
+    try {
+      const { qid } = req.body;
+      const result = await hideQuestionService(qid);
+
+      if ('error' in result) {
+        throw new Error(result.error);
+      }
+
+      res.status(200).json(result);
+    } catch (err: unknown) {
+      res.status(500).send(`Error when fetching reported questions: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -308,6 +331,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getCommunityQuestions/:communityId', getCommunityQuestionsRoute);
   router.post('/reportQuestion', reportQuestion);
   router.get('/getReportedQuestions', getReportedQuestionsRoute);
+  router.post('/hideQuestion', hideQuestionRoute);
 
   return router;
 };

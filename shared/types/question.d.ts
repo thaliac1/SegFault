@@ -41,6 +41,7 @@ export interface Question {
   comments: Comment[];
   community: ObjectId | null;
   reportedBy?: string[];
+  isHidden?: boolean;
 }
 
 /**

@@ -1,7 +1,8 @@
 import './index.css';
-import useUserContext from '../../../hooks/useUserContext';
-import useModeratorPage from '../../../hooks/useModeratorPage';
-import QuestionView from '../questionPage/question';
+import useUserContext from '../../../../hooks/useUserContext';
+import useModeratorPage from '../../../../hooks/useModeratorPage';
+import QuestionView from '../../questionPage/question';
+import ConfirmReportButton from '../confirmReportButton';
 
 const ModeratorPage = () => {
   const { user } = useUserContext();
@@ -47,10 +48,14 @@ const ModeratorPage = () => {
           {reportedQuestions.map(question => (
             <div key={question._id.toString()} className='reported-question-item'>
               <QuestionView question={question} />
-              <p className='report-count'>
-                Reported by {question.reportedBy?.length || 0}{' '}
-                {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
-              </p>
+              <div className='report-information'>
+                <p className='report-count'>
+                  Reported by {question.reportedBy?.length || 0}{' '}
+                  {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
+                </p>
+                <ConfirmReportButton question={question} />
+                {question.isHidden ? <p>Hidden</p> : <p></p>}
+              </div>
             </div>
           ))}
         </div>

@@ -333,3 +333,33 @@ export const getReportedQuestions = async (): Promise<DatabaseQuestion[]> => {
     return [];
   }
 };
+
+/**
+ * Hide a question that was reported and "removed" by moderator
+ *
+ * @param qid - The question ID
+ * @returns Success message or error
+ */
+export const hideQuestionService = async (
+  qid: string,
+): Promise<{ msg: string } | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(qid);
+
+    if (!question) {
+      return { error: 'Question not found' };
+    }
+
+    // Initialize and give value true if it doesn't exist
+    if (!question.isHidden) {
+      question.isHidden = true;
+    } else {
+      question.isHidden = true;
+    }
+    await question.save();
+
+    return { msg: 'Question hidden successfully' };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};

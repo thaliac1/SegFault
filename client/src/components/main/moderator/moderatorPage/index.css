@@ -18,3 +18,9 @@
   font-weight: bold;
   margin-top: 5px;
 }
+
+.report-information {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* nicely spaces the text and button */
+}

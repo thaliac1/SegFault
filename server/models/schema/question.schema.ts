@@ -41,6 +41,9 @@ const questionSchema: Schema = new Schema(
       ref: 'Community',
     },
     reportedBy: [{ type: [String], default: [] }],
+    isHidden: {
+      type: Boolean,
+    },
   },
   { collection: 'Question' },
 );
