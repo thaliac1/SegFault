@@ -18,8 +18,20 @@ const AuthZeroLogin = () => {
   // } = useAuth('login');
 
   // Auth0 login function
-  const { loginWithRedirect } = useAuth0();
+  const { isLoading, isAuthenticated, loginWithRedirect } = useAuth0();
 
+  // wait for Auth0 to load
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  // check if the user is authenticated
+  if (isAuthenticated) {
+    // user is authenticated, hard redirect them to the login callback and it will handle their database login
+    window.location.href = '/callback';
+  }
+
+  // user is not authenticated, show them the login page
   return (
     <div className='container'>
       <h2>Welcome to FakeStackOverflow!</h2>
