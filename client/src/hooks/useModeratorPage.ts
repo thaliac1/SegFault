@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getReportedQuestions } from '../services/questionService';
 import { PopulatedDatabaseQuestion } from '../types/types';
 
@@ -15,28 +15,29 @@ const useModeratorPage = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchReportedQuestions = async () => {
-      try {
-        setLoading(true);
-        setErrorMessage(null);
-        const data = await getReportedQuestions();
-        setReportedQuestions(data);
-      } catch (error) {
-        setErrorMessage('Error fetching reported questions');
-        setReportedQuestions([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReportedQuestions();
+  const refreshReportedQuestions = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErrorMessage(null);
+      const data = await getReportedQuestions();
+      setReportedQuestions(data);
+    } catch (error) {
+      setErrorMessage('Error fetching reported questions');
+      setReportedQuestions([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    refreshReportedQuestions();
+  }, [refreshReportedQuestions]);
 
   return {
     reportedQuestions,
     loading,
     errorMessage,
+    refreshReportedQuestions,
   };
 };
 

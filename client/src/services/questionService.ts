@@ -135,6 +135,20 @@ const getReportedQuestions = async (): Promise<PopulatedDatabaseQuestion[]> => {
   return res.data;
 };
 
+/**
+ * Function to hide a report question.
+ *
+ * @param qid - The ID of the question to report.
+ * @throws Error if there is an issue reporting the question.
+ */
+const toggleHideQuestion = async (qid: string): Promise<void> => {
+  const body = { qid };
+  const res = await api.patch(`${QUESTION_API_URL}/toggleHideQuestion`, body);
+  if (res.status !== 200) {
+    throw new Error('Error while hiding the question');
+  }
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -144,4 +158,5 @@ export {
   getCommunityQuestionsById,
   reportQuestion,
   getReportedQuestions,
+  toggleHideQuestion,
 };

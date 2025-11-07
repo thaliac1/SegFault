@@ -40,7 +40,10 @@ const questionSchema: Schema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'Community',
     },
-    reportedBy: [{ type: [String], default: [] }],
+    reportedBy: [{ type: String }],
+    isHidden: {
+      type: Boolean,
+    },
   },
   { collection: 'Question' },
 );

@@ -333,3 +333,30 @@ export const getReportedQuestions = async (): Promise<DatabaseQuestion[]> => {
     return [];
   }
 };
+
+/**
+ * Toggle hiding or showing a reported question
+ *
+ * @param qid - The question ID
+ * @returns Success message or error
+ */
+export const toggleHideQuestionService = async (
+  qid: string,
+): Promise<{ msg: string } | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(qid);
+
+    if (!question) {
+      return { error: 'Question not found' };
+    }
+
+    // Initialize and give value true if it doesn't exist
+    question.isHidden = !(question.isHidden ?? false);
+
+    await question.save();
+
+    return { msg: 'Question visibility toggled successfully' };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};

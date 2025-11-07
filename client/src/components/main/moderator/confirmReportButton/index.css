@@ -1,0 +1,13 @@
+.confirm-report-button {
+  background-color: #d9534f;
+  font-weight: bold;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 5px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: auto;
+  margin: 0;
+}

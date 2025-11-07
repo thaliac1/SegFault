@@ -24,7 +24,7 @@ import AllCollectionsPage from './main/collections/allCollectionsPage';
 import CollectionPage from './main/collections/collectionPage';
 import NewCollectionPage from './main/collections/newCollectionPage';
 import AdminPage from './main/adminPage';
-import ModeratorPage from './main/moderator';
+import ModeratorPage from './main/moderator/moderatorPage';
 import AuthZeroLogin from './auth/authZeroLogin';
 import AuthCallback from './main/authCallback';
 import TermsOfServicePage from './auth/termsOfServicePage';
