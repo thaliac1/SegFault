@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import useHeader from '../../hooks/useHeader';
 import './index.css';
 import useUserContext from '../../hooks/useUserContext';
+import { useAuth0 } from '@auth0/auth0-react';
 
 /**
  * Header component that renders the main title and a search bar.
@@ -9,8 +10,9 @@ import useUserContext from '../../hooks/useUserContext';
  * when they press Enter.
  */
 const Header = () => {
-  const { val, handleInputChange, handleKeyDown, handleSignOut } = useHeader();
+  const { val, handleInputChange, handleKeyDown } = useHeader();
   const { user: currentUser } = useUserContext();
+  const { logout } = useAuth0();
   const navigate = useNavigate();
   return (
     <div id='header' className='header'>
@@ -24,7 +26,11 @@ const Header = () => {
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
       />
-      <button onClick={handleSignOut} className='logout-button'>
+      <button
+        onClick={() => {
+          logout({ logoutParams: { returnTo: window.location.origin } });
+        }}
+        className='logout-button'>
         Log out
       </button>
       <button
