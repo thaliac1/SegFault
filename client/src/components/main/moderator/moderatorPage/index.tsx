@@ -6,7 +6,7 @@ import ConfirmReportButton from '../confirmReportButton';
 
 const ModeratorPage = () => {
   const { user } = useUserContext();
-  const { reportedQuestions, loading, errorMessage } = useModeratorPage();
+  const { reportedQuestions, loading, errorMessage, refreshReportedQuestions } = useModeratorPage();
 
   // Only allow 'moderator' user
   if (user.username !== 'moderator') {
@@ -53,8 +53,11 @@ const ModeratorPage = () => {
                   Reported by {question.reportedBy?.length || 0}{' '}
                   {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
                 </p>
-                <ConfirmReportButton question={question} />
-                {question.isHidden ? <p>Hidden</p> : <p></p>}
+                <p>Status: {question.isHidden ? 'Hidden' : 'Public'}</p>
+                <ConfirmReportButton
+                  question={question}
+                  refreshReportedQuestions={refreshReportedQuestions}
+                />
               </div>
             </div>
           ))}

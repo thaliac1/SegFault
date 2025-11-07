@@ -1,6 +1,6 @@
 import './index.css';
 import { PopulatedDatabaseQuestion } from '@fake-stack-overflow/shared';
-import { hideQuestion } from '../../../../services/questionService';
+import useModeratorToggleHideQuestion from '../../../../hooks/useModeratorToggleHideQuestion';
 
 /**
  * Interface representing the props for the confirm report button.
@@ -9,34 +9,21 @@ import { hideQuestion } from '../../../../services/questionService';
  */
 interface ConfirmReportProps {
   question: PopulatedDatabaseQuestion;
+  refreshReportedQuestions: () => Promise<void>;
 }
 
-const ConfirmReportButton = ({ question }: ConfirmReportProps) => {
-  const handleConfirmReport = async () => {
-    try {
-      if (question._id) {
-        if (
-          confirm(
-            'Would you like to confirm the reported question? Doing so will hide the reported question from view and alert involved parties',
-          )
-        ) {
-          await hideQuestion(question._id.toString());
-          alert('Question report confirmed successfully');
-        }
-      }
-    } catch (error) {
-      alert('Failed to report question');
-    }
-  };
+const ConfirmReportButton = ({ question, refreshReportedQuestions }: ConfirmReportProps) => {
+  const { handleToggleHideQuestion } = useModeratorToggleHideQuestion(question);
 
   return (
     <button
       className='confirm-report-button'
-      onClick={e => {
+      onClick={async e => {
         e.stopPropagation();
-        handleConfirmReport();
+        await handleToggleHideQuestion();
+        refreshReportedQuestions();
       }}>
-      Confirm report
+      {question.isHidden ? 'Show question' : 'Hide question'}
     </button>
   );
 };

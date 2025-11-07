@@ -20,7 +20,7 @@ import {
   saveQuestion,
   reportQuestionService,
   getReportedQuestions,
-  hideQuestionService,
+  toggleHideQuestionService,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -307,10 +307,10 @@ const questionController = (socket: FakeSOSocket) => {
    * VoteRequest object contains all the information needed so it will be reused for this purpose.
    * @param res - The response object used to send the result of the operation.
    */
-  const hideQuestionRoute = async (req: express.Request, res: Response): Promise<void> => {
+  const toggleHideQuestionRoute = async (req: express.Request, res: Response): Promise<void> => {
     try {
       const { qid } = req.body;
-      const result = await hideQuestionService(qid);
+      const result = await toggleHideQuestionService(qid);
 
       if ('error' in result) {
         throw new Error(result.error);
@@ -331,7 +331,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getCommunityQuestions/:communityId', getCommunityQuestionsRoute);
   router.post('/reportQuestion', reportQuestion);
   router.get('/getReportedQuestions', getReportedQuestionsRoute);
-  router.post('/hideQuestion', hideQuestionRoute);
+  router.patch('/toggleHideQuestion', toggleHideQuestionRoute);
 
   return router;
 };

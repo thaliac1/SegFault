@@ -16,11 +16,20 @@
 .report-count {
   color: #d9534f;
   font-weight: bold;
-  margin-top: 5px;
+  margin: 5px 0px;
 }
 
 .report-information {
+  color: black;
+  margin-top: 5px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.report-information .p {
+  color: #d9534f;
+  margin-top: 5px;
   display: flex;
   align-items: center;
-  gap: 10px; /* nicely spaces the text and button */
 }

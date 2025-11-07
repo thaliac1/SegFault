@@ -141,9 +141,9 @@ const getReportedQuestions = async (): Promise<PopulatedDatabaseQuestion[]> => {
  * @param qid - The ID of the question to report.
  * @throws Error if there is an issue reporting the question.
  */
-const hideQuestion = async (qid: string): Promise<void> => {
-  const data = { qid };
-  const res = await api.post(`${QUESTION_API_URL}/hideQuestion`, data);
+const toggleHideQuestion = async (qid: string): Promise<void> => {
+  const body = { qid };
+  const res = await api.patch(`${QUESTION_API_URL}/toggleHideQuestion`, body);
   if (res.status !== 200) {
     throw new Error('Error while hiding the question');
   }
@@ -158,5 +158,5 @@ export {
   getCommunityQuestionsById,
   reportQuestion,
   getReportedQuestions,
-  hideQuestion,
+  toggleHideQuestion,
 };
