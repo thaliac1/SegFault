@@ -10,7 +10,7 @@ import { useAuth0 } from '@auth0/auth0-react';
  * when they press Enter.
  */
 const Header = () => {
-  const { val, handleInputChange, handleKeyDown, handleSignOut } = useHeader();
+  const { val, handleInputChange, handleKeyDown } = useHeader();
   const { user: currentUser } = useUserContext();
   const { logout } = useAuth0();
   const navigate = useNavigate();
@@ -30,14 +30,12 @@ const Header = () => {
         onClick={() => {
           logout({ logoutParams: { returnTo: window.location.origin } });
         }}
-        className='logout-button'
-      >
+        className='logout-button'>
         Log out
       </button>
       <button
         className='view-profile-button'
-        onClick={() => navigate(`/user/${currentUser.username}`)}
-      >
+        onClick={() => navigate(`/user/${currentUser.username}`)}>
         View Profile
       </button>
     </div>
