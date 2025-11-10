@@ -108,6 +108,33 @@ export const getCollectionById = async (
   }
 };
 
+/*
+ * Gets a collection's question count by id.
+ *
+ * @param id The id of the collection to get.
+ * @returns The number of questions in the collection
+ */
+export const getCollectionQuestionCountById = async (
+  id: string,
+  username: string,
+): Promise<number | { error: string }> => {
+  try {
+    const collection = await CollectionModel.findById(id);
+
+    if (!collection) {
+      throw new Error('Failed to get collection');
+    }
+
+    if (collection.username !== username && collection.isPrivate) {
+      throw new Error('Collection is private');
+    }
+
+    return collection.questions.length;
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};
+
 /**
  * Adds a question to a collection.
  *
