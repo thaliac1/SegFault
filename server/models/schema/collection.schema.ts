@@ -27,6 +27,10 @@ const collectionSchema: Schema = new Schema(
       required: true,
       default: false,
     },
+    views: {
+      type: [String],
+      default: [],
+    },
   },
   { collection: 'Collection' },
 );
