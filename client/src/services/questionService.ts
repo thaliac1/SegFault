@@ -163,6 +163,20 @@ const deleteQuestion = async (qid: string): Promise<void> => {
   }
 };
 
+/**
+ * Function to reject a question report.
+ *
+ * @param qid - The ID of the question.
+ * @throws Error if there is an issue rejecting the report.
+ */
+const rejectQuestionReport = async (qid: string): Promise<void> => {
+  const data = { qid };
+  const res = await api.post(`${QUESTION_API_URL}/rejectReport`, data);
+  if (res.status !== 200) {
+    throw new Error('Error while rejecting report');
+  }
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -174,4 +188,5 @@ export {
   getReportedQuestions,
   toggleHideQuestion,
   deleteQuestion,
+  rejectQuestionReport,
 };

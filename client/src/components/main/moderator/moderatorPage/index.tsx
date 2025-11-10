@@ -4,6 +4,7 @@ import useModeratorPage from '../../../../hooks/useModeratorPage';
 import QuestionView from '../../questionPage/question';
 import ConfirmReportButton from '../confirmReportButton';
 import PermDeleteButton from '../permDeleteButton';
+import RejectReportButton from '../rejectReportButton';
 
 const ModeratorPage = () => {
   const { user } = useUserContext();
@@ -60,6 +61,10 @@ const ModeratorPage = () => {
                   refreshReportedQuestions={refreshReportedQuestions}
                 />
                 <PermDeleteButton
+                  question={question}
+                  refreshReportedQuestions={refreshReportedQuestions}
+                />
+                <RejectReportButton
                   question={question}
                   refreshReportedQuestions={refreshReportedQuestions}
                 />
