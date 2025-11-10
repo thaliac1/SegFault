@@ -382,3 +382,29 @@ export const deleteQuestion = async (qid: string): Promise<QuestionResponse> => 
     throw new Error('Failed to delete question');
   }
 };
+
+/**
+ * Rejects a question report by clearing the reportedBy array.
+ *
+ * @param qid - The question ID
+ * @returns Success message or error
+ */
+export const rejectQuestionReport = async (
+  qid: string,
+): Promise<{ msg: string } | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(qid);
+
+    if (!question) {
+      return { error: 'Question not found' };
+    }
+
+    // Clear the reportedBy array
+    question.reportedBy = [];
+    await question.save();
+
+    return { msg: 'Report rejected successfully' };
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};

@@ -22,6 +22,7 @@ import {
   getReportedQuestions,
   toggleHideQuestionService,
   deleteQuestion,
+  rejectQuestionReport,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -344,6 +345,33 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Rejects a question report by clearing the reportedBy array.
+   *
+   * @param req - The request object containing qid.
+   * @param res - The response object.
+   */
+  const rejectReportRoute = async (req: VoteRequest, res: Response): Promise<void> => {
+    const { qid } = req.body;
+
+    if (!qid) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      const result = await rejectQuestionReport(qid);
+
+      if ('error' in result) {
+        throw new Error(result.error);
+      }
+
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error rejecting report: ${(error as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -355,6 +383,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getReportedQuestions', getReportedQuestionsRoute);
   router.patch('/toggleHideQuestion', toggleHideQuestionRoute);
   router.post('/deleteQuestion', deleteQuestionRoute);
+  router.post('/rejectReport', rejectReportRoute);
 
   return router;
 };
