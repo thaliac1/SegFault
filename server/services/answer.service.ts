@@ -1,6 +1,7 @@
 import {
   Answer,
   AnswerResponse,
+  DatabaseAggregateAnswer,
   DatabaseAnswer,
   DatabaseQuestion,
   PopulatedDatabaseAnswer,
@@ -73,11 +74,16 @@ export const addAnswerToQuestion = async (
 
     const today = dayjs().format('YYYY-MM-DD');
 
-    await AggregateAnswerModel.findOneAndUpdate(
-      { date: today },
-      { $inc: { newAnswers: 1 } },
-      { upsert: true, new: true },
-    );
+    const aggregateResult: DatabaseAggregateAnswer | null =
+      await AggregateAnswerModel.findOneAndUpdate(
+        { date: today },
+        { $inc: { newAnswers: 1 } },
+        { upsert: true, new: true },
+      );
+
+    if (aggregateResult === null) {
+      throw new Error('Error when adding aggregate answer data');
+    }
     return result;
   } catch (error) {
     return { error: 'Error when adding answer to question' };
