@@ -21,6 +21,7 @@ import {
   reportQuestionService,
   getReportedQuestions,
   toggleHideQuestionService,
+  deleteQuestion,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -322,6 +323,27 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Deletes the requested question
+   *
+   * @param req - The request object containing qid of whoever reported the question.
+   * @param res - The response object used to send the result of the operation.
+   */
+  const deleteQuestionRoute = async (req: express.Request, res: Response): Promise<void> => {
+    try {
+      const { qid } = req.body;
+      const result = await deleteQuestion(qid);
+
+      if ('error' in result) {
+        throw new Error(result.error);
+      }
+
+      res.status(200).json(result);
+    } catch (err: unknown) {
+      res.status(500).send(`Error when deleting reported question: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -332,6 +354,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.post('/reportQuestion', reportQuestion);
   router.get('/getReportedQuestions', getReportedQuestionsRoute);
   router.patch('/toggleHideQuestion', toggleHideQuestionRoute);
+  router.post('/deleteQuestion', deleteQuestionRoute);
 
   return router;
 };

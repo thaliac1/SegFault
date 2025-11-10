@@ -3,6 +3,7 @@ import useUserContext from '../../../../hooks/useUserContext';
 import useModeratorPage from '../../../../hooks/useModeratorPage';
 import QuestionView from '../../questionPage/question';
 import ConfirmReportButton from '../confirmReportButton';
+import PermDeleteButton from '../permDeleteButton';
 
 const ModeratorPage = () => {
   const { user } = useUserContext();
@@ -55,6 +56,10 @@ const ModeratorPage = () => {
                 </p>
                 <p>Status: {question.isHidden ? 'Hidden' : 'Public'}</p>
                 <ConfirmReportButton
+                  question={question}
+                  refreshReportedQuestions={refreshReportedQuestions}
+                />
+                <PermDeleteButton
                   question={question}
                   refreshReportedQuestions={refreshReportedQuestions}
                 />
