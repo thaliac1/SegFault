@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import { Message, PopulatedDatabaseChat } from '../types/types';
+import { Message, PopulatedDatabaseChat, PopulatedDatabaseQuestion } from '../types/types';
 import api from './config';
 
 const CHAT_API_URL = `/api/chat`;
@@ -74,4 +74,49 @@ export const createChat = async (participants: string[]): Promise<PopulatedDatab
   }
 
   return res.data;
+};
+
+/**
+ * Send appropriate messages to users regarding a reported question
+ *
+ */
+export const sendReportMessages = async (
+  moderatorName: string,
+  question: PopulatedDatabaseQuestion,
+  reporterBody: string,
+  ownerBody: string,
+) => {
+  const questionOwner = question.askedBy;
+  const reporterChatIds = [];
+
+  // For each question reporter, create a group chat with moderator & reporter
+  if (question.reportedBy) {
+    for (const r of question.reportedBy) {
+      const chat = await createChat([moderatorName, r]);
+      reporterChatIds.push(chat._id);
+    }
+  }
+
+  // Create group chat with moderator & question owner
+  const ownerChat = await createChat([moderatorName, questionOwner]);
+  const ownerChatId = ownerChat._id;
+
+  // Construct the messages
+  const reporterMsg: Omit<Message, 'type'> = {
+    msg: reporterBody,
+    msgFrom: moderatorName,
+    msgDateTime: new Date(),
+  };
+
+  const ownerMsg: Omit<Message, 'type'> = {
+    msg: ownerBody,
+    msgFrom: moderatorName,
+    msgDateTime: new Date(),
+  };
+
+  // Send out reporter and owner mssages
+  for (const id of reporterChatIds) {
+    await sendMessage(reporterMsg, id);
+  }
+  await sendMessage(ownerMsg, ownerChatId);
 };

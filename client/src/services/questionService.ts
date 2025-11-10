@@ -149,6 +149,20 @@ const toggleHideQuestion = async (qid: string): Promise<void> => {
   }
 };
 
+/**
+ * Function to delete a reported question.
+ *
+ * @param qid - The ID of the question to report.
+ * @throws Error if there is an issue reporting the question.
+ */
+const deleteQuestion = async (qid: string): Promise<void> => {
+  const body = { qid };
+  const res = await api.post(`${QUESTION_API_URL}/deleteQuestion`, body);
+  if (res.status !== 200) {
+    throw new Error('Error while hiding the question');
+  }
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -159,4 +173,5 @@ export {
   reportQuestion,
   getReportedQuestions,
   toggleHideQuestion,
+  deleteQuestion,
 };

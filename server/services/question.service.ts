@@ -360,3 +360,25 @@ export const toggleHideQuestionService = async (
     return { error: (error as Error).message };
   }
 };
+
+/**
+ * Deletes a new question from the database.
+ * @param qid - The ID to delete
+ * @returns {Promise<QuestionResponse>} - The deleted question or error message
+ */
+export const deleteQuestion = async (qid: string): Promise<QuestionResponse> => {
+  try {
+    // Delete if the question exsts
+    const deletedQuestion = await QuestionModel.findOneAndDelete({
+      _id: qid,
+    });
+
+    if (!deletedQuestion) {
+      throw new Error('Failed to delete question');
+    }
+
+    return deletedQuestion;
+  } catch (error) {
+    throw new Error('Failed to delete question');
+  }
+};
