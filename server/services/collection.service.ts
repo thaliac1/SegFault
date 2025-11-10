@@ -88,7 +88,11 @@ export const getCollectionById = async (
   username: string,
 ): Promise<CollectionResponse> => {
   try {
-    const collection = await CollectionModel.findById(id);
+    const collection = await CollectionModel.findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $addToSet: { views: username } },
+      { new: true },
+    );
 
     if (!collection) {
       throw new Error('Failed to get collection');

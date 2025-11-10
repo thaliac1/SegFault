@@ -9,6 +9,8 @@ import {
 } from '../types/types';
 import AnswerModel from '../models/answers.model';
 import QuestionModel from '../models/questions.model';
+import AggregateAnswerModel from '../models/aggregateAnswer.model';
+import dayjs from 'dayjs';
 
 /**
  * Records the most recent answer time for a given question based on its answers.
@@ -68,6 +70,14 @@ export const addAnswerToQuestion = async (
     if (result === null) {
       throw new Error('Error when adding answer to question');
     }
+
+    const today = dayjs().format('YYYY-MM-DD');
+
+    await AggregateAnswerModel.findOneAndUpdate(
+      { date: today },
+      { $inc: { newAnswers: 1 } },
+      { upsert: true, new: true },
+    );
     return result;
   } catch (error) {
     return { error: 'Error when adding answer to question' };
