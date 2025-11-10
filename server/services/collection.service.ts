@@ -113,7 +113,7 @@ export const getCollectionById = async (
 export const getCollectionQuestionCountById = async (
   id: string,
   username: string,
-): Promise<number> => {
+): Promise<number | { error: string }> => {
   try {
     const collection = await CollectionModel.findById(id);
 
@@ -129,7 +129,7 @@ export const getCollectionQuestionCountById = async (
   } catch (error) {
     return { error: (error as Error).message };
   }
-}
+};
 
 /**
  * Adds a question to a collection.
