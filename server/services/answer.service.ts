@@ -104,7 +104,7 @@ export const getAnswerAggregate = async (): Promise<number | { error: string }> 
     });
 
     if (aggregateResult === null) {
-      throw new Error('Error when fetching aggregate answer data');
+      return 0;
     }
 
     return aggregateResult.newAnswers;
