@@ -8,8 +8,8 @@ import { ObjectId } from 'mongodb';
  * - `date`: the date
  */
 export interface AggregateUser {
-  newUsers: [string];
-  activeUsers: [string];
+  newUsers: string[];
+  activeUsers: string[];
   date: Date;
 }
 /**

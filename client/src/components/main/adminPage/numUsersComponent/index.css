@@ -1,0 +1,33 @@
+.new-user-heading {
+    font-size: 25px;
+    color: green;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.new-user-stat {
+    font-size: 40px;
+    color: green;
+}
+
+.active-user-heading {
+    font-size: 25px;
+    color: blue;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.active-user-stat {
+    font-size: 40px;
+    color: blue;
+}
+
+.user-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+.box {
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 10px;
+}

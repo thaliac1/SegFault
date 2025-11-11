@@ -1,10 +1,10 @@
-.heading {
+.answer-heading {
     font-size: 25px;
     color: red;
     font-family: "Lucida Console", "Courier New", monospace;
 }
 
-.stat {
+.answer-stat {
     font-size: 40px;
     color: red;
 }

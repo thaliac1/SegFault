@@ -1,6 +1,7 @@
 import './index.css';
 import useUserContext from '../../../hooks/useUserContext';
 import NumAnswersComponent from './numAnswersComponent';
+import NumUsersComponent from './numUsersComponent';
 import dayjs from 'dayjs';
 
 /**
@@ -24,7 +25,10 @@ const AdminPage = () => {
     <div className='admin-page'>
       <h1>System Administration</h1>
       <h3>Current Date: {today}</h3>
-      <NumAnswersComponent />
+      <div className='num-metrics'>
+        <NumAnswersComponent />
+        <NumUsersComponent />
+      </div>
     </div>
   );
 };

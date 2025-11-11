@@ -9,6 +9,7 @@ import {
 } from '../types/types';
 import {
   deleteUserByUsername,
+  getAggregateUser,
   getUserByUsername,
   getUsersList,
   loginUser,
@@ -193,6 +194,27 @@ const userController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Fetches user stats from aggregate user
+   * @param req The request in the body.
+   * @param res The response, either returning the user stats or returning an error.
+   * @returns A promise resolving to void.
+   */
+  const getNumUsers = async (req: Request, res: Response): Promise<void> => {
+    try {
+      // Fetch user stats from the aggregate db
+      const numUsers = await getAggregateUser();
+
+      if ('error' in numUsers) {
+        throw new Error(numUsers.error);
+      }
+
+      res.status(200).json(numUsers);
+    } catch (error) {
+      res.status(500).send(`Error when fetching user stats: ${error}`);
+    }
+  };
+
   // Define routes for the user-related operations.
   router.post('/signup', createUser);
   router.post('/login', userLogin);
@@ -201,6 +223,7 @@ const userController = (socket: FakeSOSocket) => {
   router.get('/getUsers', getUsers);
   router.delete('/deleteUser/:username', deleteUser);
   router.patch('/updateBiography', updateBiography);
+  router.get('/getNumUsers', getNumUsers);
   return router;
 };
 
