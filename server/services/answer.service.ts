@@ -89,3 +89,26 @@ export const addAnswerToQuestion = async (
     return { error: 'Error when adding answer to question' };
   }
 };
+
+/**
+ * Gets today's answer aggregate.
+ *
+ * @returns The answer aggreate.
+ */
+export const getAnswerAggregate = async (): Promise<number | { error: string }> => {
+  try {
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const aggregateResult: DatabaseAggregateAnswer | null = await AggregateAnswerModel.findOne({
+      date: today,
+    });
+
+    if (aggregateResult === null) {
+      return 0;
+    }
+
+    return aggregateResult.newAnswers;
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};

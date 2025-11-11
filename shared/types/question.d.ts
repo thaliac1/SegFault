@@ -149,3 +149,15 @@ export interface CommunityQuestionsRequest extends Request {
     communityId: string;
   };
 }
+
+/**
+ * Interface for the request when getting question tag metrics.
+ * - `tagName`: The name of the tag to filter by.
+ * - `days`: The maximum amount of days ago to filter by.
+ */
+export interface QuestionTagMetricsRequest extends Request {
+  params: {
+    tagName: string;
+    days: number;
+  };
+}

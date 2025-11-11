@@ -9,12 +9,15 @@ import {
   FakeSOSocket,
   PopulatedDatabaseQuestion,
   CommunityQuestionsRequest,
+  QuestionTagMetricsRequest,
 } from '../types/types';
 import {
   addVoteToQuestion,
   fetchAndIncrementQuestionViewsById,
   filterQuestionsByAskedBy,
   filterQuestionsBySearch,
+  filterQuestionsByTag,
+  filterQuestionsByAge,
   getCommunityQuestions,
   getQuestionsByOrder,
   saveQuestion,
@@ -375,7 +378,57 @@ const questionController = (socket: FakeSOSocket) => {
   };
 
   /**
-   * Gets a question's view count by id.
+   * Gets the metrics for how many questions were posted with tag name "tagName"
+   * over the course of the past "days" number of days. The response object is an
+   * array with "days" elements, sorted from newest day to oldest, where each index
+   * is the count on that day.
+   *
+   * @param req - The request object containing "tagName" and "days"
+   * @param res - The response object, an array
+   */
+  const getTagMetricsRoute = async (
+    req: QuestionTagMetricsRequest,
+    res: Response,
+  ): Promise<void> => {
+    const { tagName, days } = req.body;
+
+    if (!tagName || !days || days <= 0) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      // get full question list and filter down
+      const qlist: PopulatedDatabaseQuestion[] = await getQuestionsByOrder('newest');
+      const taggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByTag(qlist, tagName);
+      const agedTaggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByAge(taggedQlist, days);
+
+      // prepare output array
+      const result: number[] = Array(days).fill(0);
+      // store current time to compare against the qlist
+      const now = new Date();
+
+      agedTaggedQlist.forEach(q => {
+        if (!q.askDateTime) {
+          return;
+        }
+
+        // calculate how long ago the question was asked
+        const ago = now.getTime() - q.askDateTime.getTime();
+        // convert the time to days ago and floor it to get the index
+        const idx = Math.floor(ago / (1000 * 60 * 60 * 24));
+
+        // increment relevant index
+        result[idx] += 1;
+      });
+
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error getting tag metrics: ${(error as Error).message}`);
+    }
+  };
+
+  /** Gets a question's view count by id.
    *
    * @param req The request object containing the question id.
    * @param res The response object.
@@ -415,6 +468,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.patch('/toggleHideQuestion', toggleHideQuestionRoute);
   router.post('/deleteQuestion', deleteQuestionRoute);
   router.post('/rejectReport', rejectReportRoute);
+  router.post('/getTagMetrics', getTagMetricsRoute);
   router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
 
   return router;
