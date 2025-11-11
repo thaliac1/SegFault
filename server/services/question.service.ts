@@ -408,3 +408,23 @@ export const rejectQuestionReport = async (
     return { error: (error as Error).message };
   }
 };
+
+/**
+ * Gets a question's view count by id.
+ *
+ * @param id The id of the question to get.
+ * @returns The number of views for the question.
+ */
+export const getQuestionViewCountById = async (id: string): Promise<number | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(id);
+
+    if (!question) {
+      throw new Error('Failed to get question');
+    }
+
+    return question.views.length;
+  } catch (error) {
+    return { error: (error as Error).message };
+  }
+};
