@@ -426,8 +426,8 @@ const questionController = (socket: FakeSOSocket) => {
       res.status(500).send(`Error getting tag metrics: ${(error as Error).message}`);
     }
   };
-  
- /** Gets a question's view count by id.
+
+  /** Gets a question's view count by id.
    *
    * @param req The request object containing the question id.
    * @param res The response object.
