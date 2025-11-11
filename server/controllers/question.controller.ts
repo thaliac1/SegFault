@@ -29,6 +29,8 @@ import {
   getQuestionViewCountById,
   getCommunityQuestionViewStats,
   getQuestionAggregate,
+  getMostViewedQuestionsLastWeek,
+  getDailyQuestionViewCounts,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -487,6 +489,30 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  // Route handler for most viewed
+  const getMostViewedLastWeekRoute = async (req: express.Request, res: Response): Promise<void> => {
+    const limit = parseInt(req.query.limit as string) || 20;
+
+    try {
+      const questions = await getMostViewedQuestionsLastWeek(limit);
+      res.status(200).json(questions);
+    } catch (err: unknown) {
+      res.status(500).send(`Error fetching most viewed questions: ${(err as Error).message}`);
+    }
+  };
+
+  // Route handler for daily views
+  const getDailyViewCountsRoute = async (req: express.Request, res: Response): Promise<void> => {
+    const days = parseInt(req.query.days as string) || 30;
+
+    try {
+      const stats = await getDailyQuestionViewCounts(days);
+      res.status(200).json(stats);
+    } catch (err: unknown) {
+      res.status(500).send(`Error fetching daily view counts: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -503,6 +529,8 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
   router.get('/getCommunityQuestionViewStats', getCommunityQuestionViewStatsRoute);
   router.get('/getNumQuestions', getNumQuestionsRoute);
+  router.get('/getMostViewedLastWeek', getMostViewedLastWeekRoute);
+  router.get('/getDailyViewCounts', getDailyViewCountsRoute);
 
   return router;
 };
