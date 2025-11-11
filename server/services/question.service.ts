@@ -24,6 +24,8 @@ import {
   sortQuestionsByNewest,
   sortQuestionsByUnanswered,
 } from '../utils/sort.util';
+import AggregateQuestionModel from '../models/aggregateQuestion.model';
+import dayjs from 'dayjs';
 
 /**
  * Checks if keywords exist in a question's title or text.
@@ -155,14 +157,22 @@ export const fetchAndIncrementQuestionViewsById = async (
   }
 };
 
-/**
- * Saves a new question to the database.
- * @param {Question} question - The question to save
- * @returns {Promise<QuestionResponse>} - The saved question or error message
- */
 export const saveQuestion = async (question: Question): Promise<QuestionResponse> => {
   try {
     const result: DatabaseQuestion = await QuestionModel.create(question);
+
+    // Update aggregate question count for today
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const aggregateResult = await AggregateQuestionModel.findOneAndUpdate(
+      { date: today },
+      { $inc: { newQuestions: 1 } },
+      { upsert: true, new: true },
+    );
+
+    if (aggregateResult === null) {
+      throw new Error('Error when adding aggregate question data');
+    }
 
     return result;
   } catch (error) {
