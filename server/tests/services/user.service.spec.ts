@@ -28,7 +28,7 @@ describe('User model', () => {
       jest.spyOn(AggregateUserModel, 'findOneAndUpdate').mockResolvedValue({
         date: '2025-11-10',
         newUsers: [],
-        activeUsers: [], 
+        activeUsers: [],
       });
 
       const savedUser = (await saveUser(user)) as SafeDatabaseUser;
@@ -158,15 +158,15 @@ describe('loginUser', () => {
     });
 
     jest.spyOn(AggregateUserModel, 'findOne').mockResolvedValue({
-        date: '2025-11-10',
-        newUsers: [],
-        activeUsers: [], 
+      date: '2025-11-10',
+      newUsers: [],
+      activeUsers: [],
     });
 
     jest.spyOn(AggregateUserModel, 'findOneAndUpdate').mockResolvedValue({
       date: '2025-11-10',
       newUsers: [],
-      activeUsers: [], 
+      activeUsers: [],
     });
 
     const credentials: UserCredentials = {
