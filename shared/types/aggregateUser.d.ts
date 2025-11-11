@@ -8,8 +8,8 @@ import { ObjectId } from 'mongodb';
  * - `date`: the date
  */
 export interface AggregateUser {
-  newUsers: [String];
-  activeUsers: [String]
+  newUsers: [string];
+  activeUsers: [string];
   date: Date;
 }
 /**
@@ -30,7 +30,7 @@ export interface DatabaseAggregateUser extends AggregateUser {
  */
 export interface AddAggregateNewUserRequest extends Request {
   body: {
-    newUser: String;
+    newUser: string;
     date: Date;
   };
 }
@@ -42,7 +42,7 @@ export interface AddAggregateNewUserRequest extends Request {
  */
 export interface AddAggregateActiveUserRequest extends Request {
   body: {
-    activeUser: String;
+    activeUser: string;
     date: Date;
   };
 }

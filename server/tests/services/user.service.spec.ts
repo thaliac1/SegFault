@@ -1,5 +1,6 @@
 import mongoose, { Query } from 'mongoose';
 import UserModel from '../../models/users.model';
+import AggregateUserModel from '../../models/aggregateUser.model';
 import {
   deleteUserByUsername,
   getUserByUsername,
@@ -23,6 +24,12 @@ describe('User model', () => {
         .mockResolvedValueOnce({ ...user, _id: mongoose.Types.ObjectId } as unknown as ReturnType<
           typeof UserModel.create<User>
         >);
+
+      jest.spyOn(AggregateUserModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-10',
+        newUsers: [],
+        activeUsers: [], 
+      });
 
       const savedUser = (await saveUser(user)) as SafeDatabaseUser;
 
@@ -148,6 +155,18 @@ describe('loginUser', () => {
       const query: any = {};
       query.select = jest.fn().mockReturnValue(Promise.resolve(safeUser));
       return query;
+    });
+
+    jest.spyOn(AggregateUserModel, 'findOne').mockResolvedValue({
+        date: '2025-11-10',
+        newUsers: [],
+        activeUsers: [], 
+    });
+
+    jest.spyOn(AggregateUserModel, 'findOneAndUpdate').mockResolvedValue({
+      date: '2025-11-10',
+      newUsers: [],
+      activeUsers: [], 
     });
 
     const credentials: UserCredentials = {
