@@ -10,14 +10,14 @@ const NumUsersComponent = () => {
 
   return (
     <div className='user-metrics'>
-        <div className='box'>
+      <div className='box'>
         <p className='new-user-heading'>Users Created</p>
         <p className='new-user-stat'>{newUsers}</p>
-        </div>
-        <div className='box'>
+      </div>
+      <div className='box'>
         <p className='active-user-heading'>Active Users</p>
         <p className='active-user-stat'>{activeUsers}</p>
-        </div>
+      </div>
     </div>
   );
 };

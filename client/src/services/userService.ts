@@ -123,14 +123,12 @@ const updateBiography = async (
   return res.data;
 };
 
-
 /**
  * Fetches user stats for the admin dashboard
  * @returns A promise resolving to the user aggregate
  * @throws Error if the request fails
  */
-const getNumUsers = async (
-): Promise<DatabaseAggregateUser> => {
+const getNumUsers = async (): Promise<DatabaseAggregateUser> => {
   const res = await api.get(`${USER_API_URL}/getNumUsers`, {});
   if (res.status !== 200) {
     throw new Error('Error when fetching users');

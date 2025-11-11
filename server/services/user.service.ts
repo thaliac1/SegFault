@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import UserModel from '../models/users.model';
 import AggregateUserModel from '../models/aggregateUser.model';
 import {
@@ -199,31 +198,30 @@ export const updateUser = async (
 
 /**
  * Returns the new users and active users for today
- * 
+ *
  * @returns {Promise<AggregateUserResponse>} - Response with the Aggregate User object for today
  */
-export const getAggregateUser = async (
-): Promise<AggregateUserResponse> => {
+export const getAggregateUser = async (): Promise<AggregateUserResponse> => {
   try {
     const today = dayjs().format('YYYY-MM-DD');
-    
-      const aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOne({
-        date: today,
+
+    const aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOne({
+      date: today,
+    });
+
+    // If there are no results, return an empty array for newUsers and activeUsers
+    if (aggregateResult === null) {
+      const emptyResult: DatabaseAggregateUser = await AggregateUserModel.create({
+        date: new Date(today),
+        newUsers: [],
+        activeUsers: [],
       });
-  
-      // If there are no results, return an empty array for newUsers and activeUsers
-      if (aggregateResult === null) {
-        const emptyResult: DatabaseAggregateUser = await AggregateUserModel.create({
-          date: new Date(today),
-          newUsers: [],
-          activeUsers: [],
-        })
 
-        return emptyResult;
-      }
+      return emptyResult;
+    }
 
-      return aggregateResult;
+    return aggregateResult;
   } catch (error) {
-    return { error: `Error occurred when fetching Aggregate user data for today: ${error}`};
+    return { error: `Error occurred when fetching Aggregate user data for today: ${error}` };
   }
-}
+};
