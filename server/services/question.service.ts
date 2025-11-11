@@ -464,3 +464,71 @@ export const getQuestionViewCountById = async (id: string): Promise<number | { e
     return { error: (error as Error).message };
   }
 };
+
+type CommunityViewStat = {
+  communityId: string;
+  communityName: string;
+  totalQuestions: number;
+  memberViews: number;
+  nonMemberViews: number;
+};
+
+/**
+ * Gets view statistics for all questions in communities.
+ * Returns member views vs non-member views for each community.
+ *
+ * @returns Array of community view statistics
+ */
+export const getCommunityQuestionViewStats = async (): Promise<CommunityViewStat[]> => {
+  try {
+    const questions = await QuestionModel.find({
+      community: { $ne: null },
+    }).populate<{ community: DatabaseCommunity }>('community');
+
+    // Group by community
+    const statsMap = new Map<
+      string,
+      {
+        communityName: string;
+        totalQuestions: number;
+        memberViews: number;
+        nonMemberViews: number;
+      }
+    >();
+
+    for (const question of questions) {
+      if (!question.community) continue;
+
+      const community = question.community;
+      const communityId = community._id.toString();
+      const members = community.participants || [];
+
+      // Calculate member vs non-member views for this question
+      const memberViews = question.views.filter(v => members.includes(v)).length;
+      const nonMemberViews = question.views.filter(v => !members.includes(v)).length;
+
+      // Aggregate by community
+      if (!statsMap.has(communityId)) {
+        statsMap.set(communityId, {
+          communityName: community.name,
+          totalQuestions: 0,
+          memberViews: 0,
+          nonMemberViews: 0,
+        });
+      }
+
+      const stats = statsMap.get(communityId)!;
+      stats.totalQuestions += 1;
+      stats.memberViews += memberViews;
+      stats.nonMemberViews += nonMemberViews;
+    }
+
+    // Convert map to array
+    return Array.from(statsMap.entries()).map(([communityId, stats]) => ({
+      communityId,
+      ...stats,
+    }));
+  } catch (error) {
+    return [];
+  }
+};
