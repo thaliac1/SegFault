@@ -24,6 +24,7 @@ import {
   deleteQuestion,
   rejectQuestionReport,
   getQuestionViewCountById,
+  getCommunityQuestionViewStats,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
