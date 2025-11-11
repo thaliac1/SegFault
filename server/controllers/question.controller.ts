@@ -376,15 +376,18 @@ const questionController = (socket: FakeSOSocket) => {
   };
 
   /**
-    * Gets the metrics for how many questions were posted with tag name "tagName"
-    * over the course of the past "days" number of days. The response object is an
-    * array with "days" elements, sorted from newest day to oldest, where each index
-    * is the count on that day.
-    *
-    * @param req - The request object containing "tagName" and "days"
-    * @param res - The response object, an array
-    */
-  const getTagMetricsRoute = async (req: QuestionTagMetricsRequest, res: Response): Promise<void> => {
+   * Gets the metrics for how many questions were posted with tag name "tagName"
+   * over the course of the past "days" number of days. The response object is an
+   * array with "days" elements, sorted from newest day to oldest, where each index
+   * is the count on that day.
+   *
+   * @param req - The request object containing "tagName" and "days"
+   * @param res - The response object, an array
+   */
+  const getTagMetricsRoute = async (
+    req: QuestionTagMetricsRequest,
+    res: Response,
+  ): Promise<void> => {
     const { tagName, days } = req.body;
 
     if (!tagName || !days || days <= 0) {
@@ -394,9 +397,9 @@ const questionController = (socket: FakeSOSocket) => {
 
     try {
       // get full question list and filter down
-      let qlist: PopulatedDatabaseQuestion[] = await getQuestionsByOrder('newest');
-      let taggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByTag(qlist, tagName);
-      let agedTaggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByAge(qlist, days);
+      const qlist: PopulatedDatabaseQuestion[] = await getQuestionsByOrder('newest');
+      const taggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByTag(qlist, tagName);
+      const agedTaggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByAge(taggedQlist, days);
 
       // prepare output array
       const result: number[] = Array(days).fill(0);
@@ -414,14 +417,14 @@ const questionController = (socket: FakeSOSocket) => {
         const idx = Math.floor(ago / (1000 * 60 * 60 * 24));
 
         // increment relevant index
-        result[idx]++;
+        result[idx] += 1;
       });
-      
+
       res.status(200).json(result);
     } catch (error) {
       res.status(500).send(`Error getting tag metrics: ${(error as Error).message}`);
     }
-  }
+  };
 
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);

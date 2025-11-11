@@ -145,7 +145,6 @@ export const filterQuestionsByAge = (
   return qlist.filter(q => q.askDateTime && q.askDateTime >= cutoff);
 };
 
-
 /**
  * Fetches a question by ID and increments its view count.
  * @param {string} qid - The question ID
