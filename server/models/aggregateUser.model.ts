@@ -1,7 +1,6 @@
 import mongoose, { Model } from 'mongoose';
-import aggregateUser from './schema/aggregateUser';
-import DatabaseAggregateUser from '../types/types';
-
+import aggregateUser from './schema/aggregateUser.schema';
+import { DatabaseAggregateUser } from '../types/types';
 
 /**
  * Mongoose model for the `Aggregate Users` collection.
@@ -12,7 +11,7 @@ import DatabaseAggregateUser from '../types/types';
  *
  * @type {Model<DatabaseAggregateUser>}
  */
-const AggregateAnswerModel: Model<DatabaseAggregateUser> =
+const AggregateUserModel: Model<DatabaseAggregateUser> =
   mongoose.model<DatabaseAggregateUser>('AggregateUser', aggregateUser);
 
-export default AggregateAnswerModel;
+export default AggregateUserModel;

@@ -14,7 +14,7 @@ const aggregateUser: Schema = new Schema(
     newUsers: { type: [String], default: [] },
     activeUsers: { type: [String], default: [] },
   },
-  { collection: 'AggregateUsers' },
+  { collection: 'AggregateUser' },
 );
 
 export default aggregateUser;
