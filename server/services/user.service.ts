@@ -1,4 +1,5 @@
 import UserModel from '../models/users.model';
+import AggregateUserModel from '../models/aggregateUser.model';
 import {
   DatabaseUser,
   SafeDatabaseUser,
@@ -6,7 +7,9 @@ import {
   UserCredentials,
   UserResponse,
   UsersResponse,
+  DatabaseAggregateUser,
 } from '../types/types';
+import dayjs from 'dayjs';
 
 /**
  * Saves a new user to the database.
@@ -29,6 +32,24 @@ export const saveUser = async (user: User): Promise<UserResponse> => {
       dateJoined: result.dateJoined,
       biography: result.biography,
     };
+
+    // Adds this user to list of new users & active users
+    const today = dayjs().format('YYYY-MM-DD');
+    let aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOneAndUpdate(
+      { date: today },
+      { $addToSet: { newUsers: result.username } },
+      { upsert: true, new: true },
+    );
+
+    aggregateResult = await AggregateUserModel.findOneAndUpdate(
+      { date: today },
+      { $addToSet: { activeUsers: result.username } },
+      { upsert: true, new: true },
+    );
+
+    if (aggregateResult === null) {
+      throw new Error('Error when adding aggregate answer data');
+    }
 
     return safeUser;
   } catch (error) {
@@ -92,6 +113,30 @@ export const loginUser = async (loginCredentials: UserCredentials): Promise<User
 
     if (!user) {
       throw Error('Authentication failed');
+    }
+
+    // Get aggregate of active users for today's date
+    const today = dayjs().format('YYYY-MM-DD');
+    let aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOne(
+      { date: today },
+      { upsert: true, new: true },
+    );
+
+    if (!aggregateResult) {
+      throw Error('Error while logging active users');
+    }
+
+    // if username not already in active users, add it
+    if (aggregateResult.activeUsers == null || !aggregateResult.activeUsers.includes(username)) {
+      aggregateResult = await AggregateUserModel.findOneAndUpdate(
+        { date: today },
+        { $addToSet: { activeUsers: username } },
+        { upsert: true, new: true },
+      );
+    }
+
+    if (!aggregateResult) {
+      throw Error('Error while logging active users');
     }
 
     return user;
