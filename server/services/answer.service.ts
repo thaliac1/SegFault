@@ -1,6 +1,7 @@
 import {
   Answer,
   AnswerResponse,
+  DatabaseAggregateAnswer,
   DatabaseAnswer,
   DatabaseQuestion,
   PopulatedDatabaseAnswer,
@@ -9,6 +10,8 @@ import {
 } from '../types/types';
 import AnswerModel from '../models/answers.model';
 import QuestionModel from '../models/questions.model';
+import AggregateAnswerModel from '../models/aggregateAnswer.model';
+import dayjs from 'dayjs';
 
 /**
  * Records the most recent answer time for a given question based on its answers.
@@ -68,8 +71,44 @@ export const addAnswerToQuestion = async (
     if (result === null) {
       throw new Error('Error when adding answer to question');
     }
+
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const aggregateResult: DatabaseAggregateAnswer | null =
+      await AggregateAnswerModel.findOneAndUpdate(
+        { date: today },
+        { $inc: { newAnswers: 1 } },
+        { upsert: true, new: true },
+      );
+
+    if (aggregateResult === null) {
+      throw new Error('Error when adding aggregate answer data');
+    }
     return result;
   } catch (error) {
     return { error: 'Error when adding answer to question' };
+  }
+};
+
+/**
+ * Gets today's answer aggregate.
+ *
+ * @returns The answer aggreate.
+ */
+export const getAnswerAggregate = async (): Promise<number | { error: string }> => {
+  try {
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const aggregateResult: DatabaseAggregateAnswer | null = await AggregateAnswerModel.findOne({
+      date: today,
+    });
+
+    if (aggregateResult === null) {
+      return 0;
+    }
+
+    return aggregateResult.newAnswers;
+  } catch (error) {
+    return { error: (error as Error).message };
   }
 };

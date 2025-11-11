@@ -1,0 +1,16 @@
+.heading {
+    font-size: 25px;
+    color: red;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.stat {
+    font-size: 40px;
+    color: red;
+}
+
+.box {
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 10px;
+}

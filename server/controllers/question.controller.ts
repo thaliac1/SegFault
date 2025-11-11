@@ -26,6 +26,7 @@ import {
   toggleHideQuestionService,
   deleteQuestion,
   rejectQuestionReport,
+  getQuestionViewCountById,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -425,6 +426,34 @@ const questionController = (socket: FakeSOSocket) => {
       res.status(500).send(`Error getting tag metrics: ${(error as Error).message}`);
     }
   };
+  
+ /** Gets a question's view count by id.
+   *
+   * @param req The request object containing the question id.
+   * @param res The response object.
+   *
+   * @returns `void`.
+   */
+  const getQuestionViewCountByIdRoute = async (
+    req: FindQuestionByIdRequest,
+    res: Response,
+  ): Promise<void> => {
+    const { qid } = req.params;
+
+    try {
+      const count = await getQuestionViewCountById(qid);
+
+      if (typeof count === 'object' && count !== null && 'error' in count) {
+        throw new Error(count.error as string);
+      }
+
+      res.status(200).json({ count: count });
+    } catch (err: unknown) {
+      res
+        .status(500)
+        .send(`Error when getting question view count by id: ${(err as Error).message}`);
+    }
+  };
 
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
@@ -439,6 +468,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.post('/deleteQuestion', deleteQuestionRoute);
   router.post('/rejectReport', rejectReportRoute);
   router.post('/getTagMetrics', getTagMetricsRoute);
+  router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
 
   return router;
 };

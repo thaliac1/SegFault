@@ -12,6 +12,7 @@ import {
   deleteCollection,
   getCollectionsByUsername,
   getCollectionById,
+  getCollectionQuestionCountById,
   addQuestionToCollection as toggleSaveQuestionToCollection,
 } from '../services/collection.service';
 import { populateDocument } from '../utils/database.util';
@@ -210,11 +211,42 @@ const collectionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * gets a collection's question count by id.
+   *
+   * @param req the request object containing the collection id.
+   * @param res the response object.
+   *
+   * @returns `void`.
+   */
+  const getCollectionQuestionCountByIdRoute = async (
+    req: CollectionRequest,
+    res: Response,
+  ): Promise<void> => {
+    const { collectionId } = req.params;
+    const { username } = req.query;
+
+    try {
+      const count = await getCollectionQuestionCountById(collectionId, username);
+
+      if (typeof count === 'object' && count !== null && 'error' in count) {
+        throw new Error(count.error as string);
+      }
+
+      res.status(200).json({ count: count });
+    } catch (err: unknown) {
+      res
+        .status(500)
+        .send(`Error when getting collection question count by id: ${(err as Error).message}`);
+    }
+  };
+
   router.post('/create', createCollectionRoute);
   router.delete('/delete/:collectionId', deleteCollectionRoute);
   router.patch('/toggleSaveQuestion', toggleSaveQuestionRoute);
   router.get('/getCollectionsByUsername/:username', getCollectionsByUsernameRoute);
   router.get('/getCollectionById/:collectionId', getCollectionByIdRoute);
+  router.get('/getCollectionQuestionCountById/:collectionId', getCollectionQuestionCountByIdRoute);
 
   return router;
 };

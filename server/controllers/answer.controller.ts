@@ -1,7 +1,7 @@
-import express, { Response } from 'express';
+import express, { Response, Request } from 'express';
 import { ObjectId } from 'mongodb';
 import { Answer, AddAnswerRequest, FakeSOSocket, PopulatedDatabaseAnswer } from '../types/types';
-import { addAnswerToQuestion, saveAnswer } from '../services/answer.service';
+import { addAnswerToQuestion, getAnswerAggregate, saveAnswer } from '../services/answer.service';
 import { populateDocument } from '../utils/database.util';
 
 const answerController = (socket: FakeSOSocket) => {
@@ -50,8 +50,19 @@ const answerController = (socket: FakeSOSocket) => {
     }
   };
 
+  const getNumAnswers = async (req: Request, res: Response): Promise<void> => {
+    try {
+      const aggregateResult = await getAnswerAggregate();
+
+      res.json(aggregateResult);
+    } catch (err) {
+      res.status(500).send(`Error when fetching number of answers: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router.
   router.post('/addAnswer', addAnswer);
+  router.get('/getNumAnswers', getNumAnswers);
 
   return router;
 };
