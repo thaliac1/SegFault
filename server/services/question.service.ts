@@ -1,6 +1,7 @@
 import { ObjectId } from 'mongodb';
 import { QueryOptions } from 'mongoose';
 import {
+  DatabaseAggregateQuestion,
   DatabaseComment,
   DatabaseCommunity,
   DatabaseQuestion,
@@ -530,5 +531,28 @@ export const getCommunityQuestionViewStats = async (): Promise<CommunityViewStat
     }));
   } catch (error) {
     return [];
+  }
+};
+
+/**
+ * Gets today's question aggregate.
+ *
+ * @returns The question aggreate.
+ */
+export const getQuestionAggregate = async (): Promise<number | { error: string }> => {
+  try {
+    const today = dayjs().format('YYYY-MM-DD');
+
+    const aggregateResult: DatabaseAggregateQuestion | null = await AggregateQuestionModel.findOne({
+      date: today,
+    });
+
+    if (aggregateResult === null) {
+      return 0;
+    }
+
+    return aggregateResult.newQuestions;
+  } catch (error) {
+    return { error: (error as Error).message };
   }
 };

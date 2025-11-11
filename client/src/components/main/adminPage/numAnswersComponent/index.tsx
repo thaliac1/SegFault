@@ -10,8 +10,8 @@ const NumAnswersComponent = () => {
 
   return (
     <div className='box'>
-      <p className='heading'>Answers Created</p>
-      <p className='stat'>{numAnswers}</p>
+      <p className='answer-heading'>Answers Created</p>
+      <p className='answer-stat'>{numAnswers}</p>
     </div>
   );
 };

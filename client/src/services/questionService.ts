@@ -177,6 +177,19 @@ const rejectQuestionReport = async (qid: string): Promise<void> => {
   }
 };
 
+/**
+ * Function to fetch aggregate question metrics
+ *
+ * @throws Error if there is an issue rejecting the report.
+ */
+const getNumQuestions = async (): Promise<number> => {
+  const res = await api.get(`${QUESTION_API_URL}/getNumQuestions`);
+  if (res.status !== 200) {
+    throw new Error('Error while fetching question stats');
+  }
+  return res.data;
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -189,4 +202,5 @@ export {
   toggleHideQuestion,
   deleteQuestion,
   rejectQuestionReport,
+  getNumQuestions,
 };

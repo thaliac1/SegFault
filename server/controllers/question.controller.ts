@@ -28,6 +28,7 @@ import {
   rejectQuestionReport,
   getQuestionViewCountById,
   getCommunityQuestionViewStats,
+  getQuestionAggregate,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -476,6 +477,16 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  const getNumQuestionsRoute = async (req: express.Request, res: Response): Promise<void> => {
+    try {
+      const aggregateResult = await getQuestionAggregate();
+
+      res.json(aggregateResult);
+    } catch (err) {
+      res.status(500).send(`Error when fetching number of answers: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -491,6 +502,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.post('/getTagMetrics', getTagMetricsRoute);
   router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
   router.get('/getCommunityQuestionViewStats', getCommunityQuestionViewStatsRoute);
+  router.get('/getNumQuestions', getNumQuestionsRoute);
 
   return router;
 };

@@ -1,0 +1,16 @@
+.question-heading {
+    font-size: 25px;
+    color: purple;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.question-stat {
+    font-size: 40px;
+    color: purple;
+}
+
+.box {
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 10px;
+}

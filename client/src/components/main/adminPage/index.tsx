@@ -1,7 +1,9 @@
 import './index.css';
 import useUserContext from '../../../hooks/useUserContext';
 import NumAnswersComponent from './numAnswersComponent';
+import NumUsersComponent from './numUsersComponent';
 import dayjs from 'dayjs';
+import NumQuestionsComponent from './numQuestionsComponent';
 
 /**
  * AdminPage component that shows relevant information to the system administrator
@@ -24,7 +26,13 @@ const AdminPage = () => {
     <div className='admin-page'>
       <h1>System Administration</h1>
       <h3>Current Date: {today}</h3>
-      <NumAnswersComponent />
+      <div className='num-metrics'>
+        <NumAnswersComponent />
+        <NumQuestionsComponent />
+      </div>
+      <div className='num-merics'>
+        <NumUsersComponent />
+      </div>
     </div>
   );
 };
