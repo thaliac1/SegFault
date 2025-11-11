@@ -11,7 +11,9 @@ import { DatabaseAggregateUser } from '../types/types';
  *
  * @type {Model<DatabaseAggregateUser>}
  */
-const AggregateUserModel: Model<DatabaseAggregateUser> =
-  mongoose.model<DatabaseAggregateUser>('AggregateUser', aggregateUser);
+const AggregateUserModel: Model<DatabaseAggregateUser> = mongoose.model<DatabaseAggregateUser>(
+  'AggregateUser',
+  aggregateUser,
+);
 
 export default AggregateUserModel;
