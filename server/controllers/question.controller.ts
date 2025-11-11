@@ -456,6 +456,26 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Gets view statistics for all community questions.
+   *
+   * @param req - The request object.
+   * @param res - The response object.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getCommunityQuestionViewStatsRoute = async (
+    req: express.Request,
+    res: Response,
+  ): Promise<void> => {
+    try {
+      const stats = await getCommunityQuestionViewStats();
+      res.status(200).json(stats);
+    } catch (err: unknown) {
+      res.status(500).send(`Error when fetching community view stats: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -470,6 +490,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.post('/rejectReport', rejectReportRoute);
   router.post('/getTagMetrics', getTagMetricsRoute);
   router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
+  router.get('/getCommunityQuestionViewStats', getCommunityQuestionViewStatsRoute);
 
   return router;
 };
