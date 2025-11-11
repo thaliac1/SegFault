@@ -1,5 +1,7 @@
 import './index.css';
 import useUserContext from '../../../hooks/useUserContext';
+import NumAnswersComponent from './numAnswersComponent';
+import dayjs from 'dayjs';
 
 /**
  * AdminPage component that shows relevant information to the system administrator
@@ -16,10 +18,13 @@ const AdminPage = () => {
     );
   }
 
+  const today = dayjs().format('YYYY-MM-DD');
+
   return (
     <div className='admin-page'>
       <h1>System Administration</h1>
-      <p>Admin features coming soon...</p>
+      <h3>Current Date: {today}</h3>
+      <NumAnswersComponent />
     </div>
   );
 };
