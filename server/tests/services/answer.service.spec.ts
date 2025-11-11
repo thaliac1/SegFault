@@ -4,6 +4,7 @@ import QuestionModel from '../../models/questions.model';
 import { saveAnswer, addAnswerToQuestion } from '../../services/answer.service';
 import { DatabaseAnswer, DatabaseQuestion } from '../../types/types';
 import { QUESTIONS, ans1, ans4 } from '../mockData.models';
+import AggregateAnswerModel from '../../models/aggregateAnswer.model';
 
 describe('Answer model', () => {
   beforeEach(() => {
@@ -63,6 +64,11 @@ describe('Answer model', () => {
       jest
         .spyOn(QuestionModel, 'findOneAndUpdate')
         .mockResolvedValueOnce({ ...question, answers: [...question.answers, ans4._id] });
+
+      jest.spyOn(AggregateAnswerModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-10',
+        newAnswers: 1,
+      });
 
       const result = (await addAnswerToQuestion(
         '65e9b5a995b6c7045a30d823',

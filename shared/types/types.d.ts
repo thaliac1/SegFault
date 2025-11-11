@@ -10,3 +10,5 @@ export * from './user';
 export * from './collection';
 export * from './community';
 export * from './aggregateUser';
+export * from './aggregateAnswer';
+export * from './aggregateQuestion';

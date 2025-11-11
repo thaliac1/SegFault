@@ -8,6 +8,7 @@ import {
   addQuestionToCollection,
 } from '../../services/collection.service';
 import { Collection, DatabaseCollection } from '../../types/types';
+import { ObjectId } from 'mongodb';
 
 describe('Collection Service', () => {
   beforeEach(() => {
@@ -162,18 +163,22 @@ describe('Collection Service', () => {
 
   describe('getCollectionById', () => {
     test('should return collection when it is public', async () => {
-      const publicCollection = { ...mockCollection, isPrivate: false };
-      jest.spyOn(CollectionModel, 'findById').mockResolvedValueOnce(publicCollection);
+      const publicCollection = { ...mockCollection, isPrivate: false, views: ['another_user'] };
+      jest.spyOn(CollectionModel, 'findOneAndUpdate').mockResolvedValueOnce(publicCollection);
 
       const result = await getCollectionById('65e9b58910afe6e94fc6e6dd', 'another_user');
 
       expect(result).toEqual(publicCollection);
-      expect(CollectionModel.findById).toHaveBeenCalledWith('65e9b58910afe6e94fc6e6dd');
+      expect(CollectionModel.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: new ObjectId('65e9b58910afe6e94fc6e6dd') },
+        { $addToSet: { views: 'another_user' } },
+        { new: true },
+      );
     });
 
     test('should return collection when user is owner and collection is private', async () => {
       const privateCollection = { ...mockCollection, isPrivate: true };
-      jest.spyOn(CollectionModel, 'findById').mockResolvedValueOnce(privateCollection);
+      jest.spyOn(CollectionModel, 'findOneAndUpdate').mockResolvedValueOnce(privateCollection);
 
       const result = await getCollectionById('65e9b58910afe6e94fc6e6dd', 'test_user');
 
@@ -182,7 +187,7 @@ describe('Collection Service', () => {
 
     test('should return error when collection is private and user is not owner', async () => {
       const privateCollection = { ...mockCollection, isPrivate: true };
-      jest.spyOn(CollectionModel, 'findById').mockResolvedValueOnce(privateCollection);
+      jest.spyOn(CollectionModel, 'findOneAndUpdate').mockResolvedValueOnce(privateCollection);
 
       const result = await getCollectionById('65e9b58910afe6e94fc6e6dd', 'another_user');
 
@@ -190,7 +195,7 @@ describe('Collection Service', () => {
     });
 
     test('should return error when collection not found', async () => {
-      jest.spyOn(CollectionModel, 'findById').mockResolvedValueOnce(null);
+      jest.spyOn(CollectionModel, 'findOneAndUpdate').mockResolvedValueOnce(null);
 
       const result = await getCollectionById('65e9b58910afe6e94fc6e6dd', 'test_user');
 
@@ -198,7 +203,9 @@ describe('Collection Service', () => {
     });
 
     test('should return error when database throws error', async () => {
-      jest.spyOn(CollectionModel, 'findById').mockRejectedValueOnce(new Error('Database error'));
+      jest
+        .spyOn(CollectionModel, 'findOneAndUpdate')
+        .mockRejectedValueOnce(new Error('Database error'));
 
       const result = await getCollectionById('65e9b58910afe6e94fc6e6dd', 'test_user');
 
