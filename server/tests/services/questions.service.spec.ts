@@ -20,6 +20,7 @@ import {
   ans4,
   POPULATED_QUESTIONS,
 } from '../mockData.models';
+import AggregateQuestionModel from '../../models/aggregateQuestion.model';
 
 describe('Question model', () => {
   beforeEach(() => {
@@ -319,6 +320,11 @@ describe('Question model', () => {
         community: null,
       };
 
+      jest.spyOn(AggregateQuestionModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-10',
+        newQuestions: 1,
+      });
+
       jest
         .spyOn(QuestionModel, 'create')
         .mockResolvedValue({ ...mockQn, _id: mongoose.Types.ObjectId } as unknown as ReturnType<
@@ -351,6 +357,11 @@ describe('Question model', () => {
         comments: [],
         community: null,
       };
+
+      jest.spyOn(AggregateQuestionModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-10',
+        newQuestions: 1,
+      });
 
       jest
         .spyOn(QuestionModel, 'create')
