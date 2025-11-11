@@ -120,6 +120,33 @@ export const filterQuestionsBySearch = (
 };
 
 /**
+ * Filters questions by their tag.
+ * @param {PopulatedDatabaseQuestion[]} qlist - The list of questions
+ * @param {string} tagName - The tag name to filter by
+ * @returns {PopulatedDatabaseQuestion[]} - Filtered questions
+ */
+export const filterQuestionsByTag = (
+  qlist: PopulatedDatabaseQuestion[],
+  tagName: string,
+): PopulatedDatabaseQuestion[] => qlist.filter(q => q.tags.some(tag => tag.name === tagName));
+
+/**
+ * Filters questions asked within the past "days" days.
+ * @param {PopulatedDatabaseQuestion[]} qlist - The list of questions
+ * @param {number} days - The number of past days to include
+ * @returns {PopulatedDatabaseQuestion[]} - Filtered questions
+ */
+export const filterQuestionsByAge = (
+  qlist: PopulatedDatabaseQuestion[],
+  days: number,
+): PopulatedDatabaseQuestion[] => {
+  const now = new Date();
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  return qlist.filter(q => q.askDateTime && q.askDateTime >= cutoff);
+};
+
+
+/**
  * Fetches a question by ID and increments its view count.
  * @param {string} qid - The question ID
  * @param {string} username - The username requesting the question

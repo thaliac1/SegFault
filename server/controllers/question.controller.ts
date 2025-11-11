@@ -9,12 +9,15 @@ import {
   FakeSOSocket,
   PopulatedDatabaseQuestion,
   CommunityQuestionsRequest,
+  QuestionTagMetricsRequest,
 } from '../types/types';
 import {
   addVoteToQuestion,
   fetchAndIncrementQuestionViewsById,
   filterQuestionsByAskedBy,
   filterQuestionsBySearch,
+  filterQuestionsByTag,
+  filterQuestionsByAge,
   getCommunityQuestions,
   getQuestionsByOrder,
   saveQuestion,
@@ -372,6 +375,54 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+    * Gets the metrics for how many questions were posted with tag name "tagName"
+    * over the course of the past "days" number of days. The response object is an
+    * array with "days" elements, sorted from newest day to oldest, where each index
+    * is the count on that day.
+    *
+    * @param req - The request object containing "tagName" and "days"
+    * @param res - The response object, an array
+    */
+  const getTagMetricsRoute = async (req: QuestionTagMetricsRequest, res: Response): Promise<void> => {
+    const { tagName, days } = req.body;
+
+    if (!tagName || !days || days <= 0) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      // get full question list and filter down
+      let qlist: PopulatedDatabaseQuestion[] = await getQuestionsByOrder('newest');
+      let taggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByTag(qlist, tagName);
+      let agedTaggedQlist: PopulatedDatabaseQuestion[] = filterQuestionsByAge(qlist, days);
+
+      // prepare output array
+      const result: number[] = Array(days).fill(0);
+      // store current time to compare against the qlist
+      const now = new Date();
+
+      agedTaggedQlist.forEach(q => {
+        if (!q.askDateTime) {
+          return;
+        }
+
+        // calculate how long ago the question was asked
+        const ago = now.getTime() - q.askDateTime.getTime();
+        // convert the time to days ago and floor it to get the index
+        const idx = Math.floor(ago / (1000 * 60 * 60 * 24));
+
+        // increment relevant index
+        result[idx]++;
+      });
+      
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error getting tag metrics: ${(error as Error).message}`);
+    }
+  }
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -384,6 +435,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.patch('/toggleHideQuestion', toggleHideQuestionRoute);
   router.post('/deleteQuestion', deleteQuestionRoute);
   router.post('/rejectReport', rejectReportRoute);
+  router.post('/getTagMetrics', getTagMetricsRoute);
 
   return router;
 };
