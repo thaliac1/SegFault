@@ -14,6 +14,7 @@ export interface Collection {
   questions: Question[];
   isPrivate: boolean;
   username: string;
+  views?: string[];
 }
 
 /**

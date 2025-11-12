@@ -190,6 +190,21 @@ const getNumQuestions = async (): Promise<number> => {
   return res.data;
 };
 
+/**
+ * Function to get most viewed questions of all time.
+ *
+ * @param limit - Number of questions to return.
+ * @returns Array of most viewed questions.
+ * @throws Error if there is an issue fetching questions.
+ */
+const getMostViewedQuestions = async (limit: number = 20): Promise<PopulatedDatabaseQuestion[]> => {
+  const res = await api.get(`${QUESTION_API_URL}/getMostViewed?limit=${limit}`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching most viewed questions');
+  }
+  return res.data;
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -203,4 +218,5 @@ export {
   deleteQuestion,
   rejectQuestionReport,
   getNumQuestions,
+  getMostViewedQuestions,
 };

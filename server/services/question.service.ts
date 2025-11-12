@@ -556,3 +556,23 @@ export const getQuestionAggregate = async (): Promise<number | { error: string }
     return { error: (error as Error).message };
   }
 };
+
+/**
+ * Gets the most viewed questions of all time.
+ *
+ * @param limit - Number of questions to return (default 20)
+ * @returns Array of most viewed questions
+ */
+export const getMostViewedQuestions = async (
+  limit: number = 20,
+): Promise<PopulatedDatabaseQuestion[]> => {
+  try {
+    // Get all questions sorted by most viewed
+    const allQuestions = await getQuestionsByOrder('mostViewed');
+
+    // Return top N
+    return allQuestions.slice(0, limit);
+  } catch (error) {
+    return [];
+  }
+};

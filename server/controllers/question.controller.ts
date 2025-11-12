@@ -29,6 +29,7 @@ import {
   getQuestionViewCountById,
   getCommunityQuestionViewStats,
   getQuestionAggregate,
+  getMostViewedQuestions,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -487,6 +488,25 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Gets the most viewed questions of all time.
+   *
+   * @param req - The request object with optional limit query parameter.
+   * @param res - The response object.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getMostViewedRoute = async (req: express.Request, res: Response): Promise<void> => {
+    const limit = parseInt(req.query.limit as string) || 20;
+
+    try {
+      const questions = await getMostViewedQuestions(limit);
+      res.status(200).json(questions);
+    } catch (err: unknown) {
+      res.status(500).send(`Error fetching most viewed questions: ${(err as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -503,6 +523,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getQuestionViewCountById/:qid', getQuestionViewCountByIdRoute);
   router.get('/getCommunityQuestionViewStats', getCommunityQuestionViewStatsRoute);
   router.get('/getNumQuestions', getNumQuestionsRoute);
+  router.get('/getMostViewed', getMostViewedRoute);
 
   return router;
 };
