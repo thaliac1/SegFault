@@ -12,7 +12,8 @@ import {
 } from 'recharts';
 
 const MostViewedQuestionsChart = () => {
-  const { mostViewedQuestions, loading, errorMessage, fetchMostViewed } = useGetMostViewedQuestions();
+  const { mostViewedQuestions, loading, errorMessage, fetchMostViewed } =
+    useGetMostViewedQuestions();
 
   // Transform data for chart
   const chartData = mostViewedQuestions.map(q => ({
