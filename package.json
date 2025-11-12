@@ -8,7 +8,6 @@
     "shared"
   ],
   "dependencies": {
-    "dayjs": "^1.11.19",
-    "recharts": "^3.4.1"
+    "dayjs": "^1.11.19"
   }
 }
