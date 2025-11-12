@@ -236,9 +236,6 @@ export {
   deleteQuestion,
   rejectQuestionReport,
   getNumQuestions,
-<<<<<<< HEAD
   getMostViewedQuestions,
-=======
   getCommunityQuestionViewStats,
->>>>>>> 4e8ee0941c6e4920e5b9e30518e51af2a502dd35
 };
