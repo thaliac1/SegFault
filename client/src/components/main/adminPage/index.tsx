@@ -4,8 +4,6 @@ import NumAnswersComponent from './numAnswersComponent';
 import NumUsersComponent from './numUsersComponent';
 import dayjs from 'dayjs';
 import NumQuestionsComponent from './numQuestionsComponent';
-import MostViewedQuestionsChart from './mostViewedQuestionsChart';
-import DailyViewsChart from './dailyQuestionViewsChart';
 
 /**
  * AdminPage component that shows relevant information to the system administrator
@@ -34,10 +32,6 @@ const AdminPage = () => {
       </div>
       <div className='num-merics'>
         <NumUsersComponent />
-      </div>
-      <div className='question-metrics'>
-        <MostViewedQuestionsChart />
-        <DailyViewsChart />
       </div>
     </div>
   );

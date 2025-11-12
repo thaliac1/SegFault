@@ -190,40 +190,6 @@ const getNumQuestions = async (): Promise<number> => {
   return res.data;
 };
 
-/**
- * Function to get most viewed questions from the past week.
- *
- * @param limit - Number of questions to return.
- * @returns Array of most viewed questions.
- * @throws Error if there is an issue fetching questions.
- */
-const getMostViewedQuestionsLastWeek = async (
-  limit: number = 20,
-): Promise<PopulatedDatabaseQuestion[]> => {
-  const res = await api.get(`${QUESTION_API_URL}/getMostViewedLastWeek?limit=${limit}`);
-  if (res.status !== 200) {
-    throw new Error('Error when fetching most viewed questions');
-  }
-  return res.data;
-};
-
-/**
- * Function to get daily question view counts.
- *
- * @param days - Number of days to look back.
- * @returns Array of daily view statistics.
- * @throws Error if there is an issue fetching stats.
- */
-const getDailyQuestionViewCounts = async (
-  days: number = 30,
-): Promise<Array<{ date: string; totalViews: number }>> => {
-  const res = await api.get(`${QUESTION_API_URL}/getDailyViewCounts?days=${days}`);
-  if (res.status !== 200) {
-    throw new Error('Error when fetching daily view counts');
-  }
-  return res.data;
-};
-
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -237,6 +203,4 @@ export {
   deleteQuestion,
   rejectQuestionReport,
   getNumQuestions,
-  getMostViewedQuestionsLastWeek,
-  getDailyQuestionViewCounts,
 };
