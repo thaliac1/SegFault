@@ -181,3 +181,22 @@ export const addQuestionToCollection = async (
     return { error: (error as Error).message };
   }
 };
+
+/**
+ * Gets the most viewed collections of all time.
+ *
+ * @param limit - Number of collections to return (default 20)
+ * @returns Array of most viewed collections
+ */
+export const getMostViewedCollections = async (
+  limit: number = 20,
+): Promise<DatabaseCollection[]> => {
+  try {
+    const collections = await CollectionModel.find().sort({ views: -1 }).limit(limit);
+
+    // Sort by view count (since MongoDB can't sort by array length directly)
+    return collections.sort((a, b) => (b.views?.length || 0) - (a.views?.length || 0));
+  } catch (error) {
+    return [];
+  }
+};

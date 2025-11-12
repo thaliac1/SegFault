@@ -4,6 +4,8 @@ import NumAnswersComponent from './numAnswersComponent';
 import NumUsersComponent from './numUsersComponent';
 import dayjs from 'dayjs';
 import NumQuestionsComponent from './numQuestionsComponent';
+import MostViewedQuestionsChart from './mostViewedQuestionsChart';
+import MostViewedCollectionsChart from './mostViewedCollectionsChart';
 import CommunityViewStatsComponent from './communityViewStatsComponent';
 
 /**
@@ -37,6 +39,10 @@ const AdminPage = () => {
       </div>
       <h3>Community Metrics</h3>
       <CommunityViewStatsComponent />
+      <div className='admin-chart-section'>
+        <MostViewedQuestionsChart />
+        <MostViewedCollectionsChart />
+      </div>
     </div>
   );
 };

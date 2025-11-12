@@ -10,6 +10,8 @@
     "mongodb": "^6.15.0",
     "mongoose": "8.9.2",
     "nanoid": "^3.3.8",
+    "rechart": "^0.0.1",
+    "recharts": "^3.4.1",
     "socket.io": "^4.8.1",
     "swagger-ui-express": "^5.0.1",
     "yaml": "^2.8.1"

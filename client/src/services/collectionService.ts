@@ -104,10 +104,28 @@ const deleteCollection = async (collectionId: string, username: string) => {
   return res.data;
 };
 
+/**
+ * Function to get most viewed collections of all time.
+ *
+ * @param limit - Number of collections to return.
+ * @returns Array of most viewed collections.
+ * @throws Error if there is an issue fetching collections.
+ */
+const getMostViewedCollections = async (
+  limit: number = 20,
+): Promise<PopulatedDatabaseCollection[]> => {
+  const res = await axios.get(`${COLLECTION_API_URL}/getMostViewed?limit=${limit}`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching most viewed collections');
+  }
+  return res.data;
+};
+
 export {
   getAllCollectionsByUsername,
   getCollectionById,
   toggleSaveQuestion,
   createCollection,
   deleteCollection,
+  getMostViewedCollections,
 };

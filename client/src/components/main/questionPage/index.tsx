@@ -19,16 +19,11 @@ const QuestionPage = () => {
         setQuestionOrder={setQuestionOrder}
       />
       <div id='question_list' className='question_list'>
-        {qlist.map(q => (
-          <div>
-            {q.isHidden ? (
-              // <p>Hidden question is: {q.title}</p>
-              <p></p>
-            ) : (
-              <QuestionView question={q} key={q._id.toString()} />
-            )}{' '}
-          </div>
-        ))}
+        {qlist
+          .filter(q => !q.isHidden)
+          .map(q => (
+            <QuestionView question={q} key={q._id.toString()} />
+          ))}
       </div>
 
       {titleText === 'Search Results' && !qlist.length && (
