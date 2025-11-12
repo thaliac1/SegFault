@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import NumQuestionsComponent from './numQuestionsComponent';
 import MostViewedQuestionsChart from './mostViewedQuestionsChart';
 import MostViewedCollectionsChart from './mostViewedCollectionsChart';
+import CommunityViewStatsComponent from './communityViewStatsComponent';
 
 /**
  * AdminPage component that shows relevant information to the system administrator
@@ -27,7 +28,8 @@ const AdminPage = () => {
   return (
     <div className='admin-page'>
       <h1>System Administration</h1>
-      <h3>Current Date: {today}</h3>
+      <h2>Current Date: {today}</h2>
+      <h3>Usage Metrics</h3>
       <div className='num-metrics'>
         <NumAnswersComponent />
         <NumQuestionsComponent />
@@ -35,6 +37,8 @@ const AdminPage = () => {
       <div className='num-merics'>
         <NumUsersComponent />
       </div>
+      <h3>Community Metrics</h3>
+      <CommunityViewStatsComponent />
       <div className='admin-chart-section'>
         <MostViewedQuestionsChart />
         <MostViewedCollectionsChart />

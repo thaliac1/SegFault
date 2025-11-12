@@ -1,0 +1,58 @@
+.member-heading {
+    font-size: 25px;
+    color: green;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.member-stat {
+    font-size: 40px;
+    color: green;
+}
+
+.non-member-heading {
+    font-size: 25px;
+    color: blue;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.non-member-stat {
+    font-size: 40px;
+    color: blue;
+}
+
+.total-questions-heading {
+    font-size: 25px;
+    color: purple;
+    font-family: "Lucida Console", "Courier New", monospace;
+}
+
+.total-questions-stat {
+    font-size: 40px;
+    color: purple;
+}
+
+.community-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+.box {
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 10px;
+}
+
+.form_communitySelect {
+  width: 100%;
+  max-width: 300px;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #d1d5db; /* Gray-300 */
+  border-radius: 0.375rem;
+  background-color: #ffffff;
+  color: #111827; /* Gray-900 */
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}

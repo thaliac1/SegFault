@@ -1,5 +1,10 @@
 import { ObjectId } from 'mongodb';
-import { PopulatedDatabaseQuestion, Question, VoteInterface } from '../types/types';
+import {
+  PopulatedDatabaseQuestion,
+  Question,
+  VoteInterface,
+  CommunityViewStat,
+} from '../types/types';
 import api from './config';
 
 const QUESTION_API_URL = `/api/question`;
@@ -178,9 +183,22 @@ const rejectQuestionReport = async (qid: string): Promise<void> => {
 };
 
 /**
+ * Function to fetch community question data
+ *
+ * @throws Error if there is an issue fetching the community data
+ */
+const getCommunityQuestionViewStats = async (): Promise<CommunityViewStat[]> => {
+  const res = await api.get(`${QUESTION_API_URL}/getCommunityQuestionViewStats`);
+  if (res.status !== 200) {
+    throw new Error('Error while fetching question stats');
+  }
+  return res.data;
+};
+
+/**
  * Function to fetch aggregate question metrics
  *
- * @throws Error if there is an issue rejecting the report.
+ * @throws Error if there is an issue fetching the aggregate.
  */
 const getNumQuestions = async (): Promise<number> => {
   const res = await api.get(`${QUESTION_API_URL}/getNumQuestions`);
@@ -218,5 +236,9 @@ export {
   deleteQuestion,
   rejectQuestionReport,
   getNumQuestions,
+<<<<<<< HEAD
   getMostViewedQuestions,
+=======
+  getCommunityQuestionViewStats,
+>>>>>>> 4e8ee0941c6e4920e5b9e30518e51af2a502dd35
 };

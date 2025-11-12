@@ -12,6 +12,7 @@ import {
   Question,
   QuestionResponse,
   VoteResponse,
+  CommunityViewStat,
 } from '../types/types';
 import AnswerModel from '../models/answers.model';
 import QuestionModel from '../models/questions.model';
@@ -464,14 +465,6 @@ export const getQuestionViewCountById = async (id: string): Promise<number | { e
   } catch (error) {
     return { error: (error as Error).message };
   }
-};
-
-type CommunityViewStat = {
-  communityId: string;
-  communityName: string;
-  totalQuestions: number;
-  memberViews: number;
-  nonMemberViews: number;
 };
 
 /**
