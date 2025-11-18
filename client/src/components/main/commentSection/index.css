@@ -8,7 +8,7 @@
 
 .toggle-button {
   background: none;
-  color: #007bff;
+  color: #ac85be;
   border: none;
   font-size: 1rem;
   cursor: pointer;
@@ -75,7 +75,7 @@
 }
 
 .comment-username:focus {
-  border-color: #007bff;
+  border-color: #ac85be;
   outline: none;
 }
 
@@ -89,7 +89,7 @@
 }
 
 .comment-textarea:focus {
-  border-color: #007bff;
+  border-color: #ac85be;
   outline: none;
 }
 

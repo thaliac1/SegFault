@@ -18,7 +18,7 @@
 }
 
 .collections-create-btn {
-  background-color: #2563eb;
+  background-color: #ac85be;
   color: white;
   padding: 0.6rem 1.2rem;
   font-size: 1rem;
@@ -31,11 +31,11 @@
 }
 
 .collections-create-btn:hover {
-  background-color: #1e40af;
+  background-color: #7c4994;
 }
 
 .collections-create-btn:active {
-  background-color: #163493;
+  background-color: #542769;
 }
 
 .collections-list {

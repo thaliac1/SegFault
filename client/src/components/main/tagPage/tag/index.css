@@ -2,13 +2,14 @@
   place-self: center;
   border: #000000 1px dashed;
   padding: 5%;
-  width: 30%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-items: center;
   align-items: center;
+  margin: 0px;
 }
 
 .tagName {
-  color: cornflowerblue;
+  color: #ac85be;
 }

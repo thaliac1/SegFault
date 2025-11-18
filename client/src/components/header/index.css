@@ -1,32 +1,47 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  height: 10%;
+  justify-content: space-between;
   width: 100%;
-  background: #dddddd;
+  height: 10%;
+  background: #ddd;
+  padding: 10px 20px;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 50px;
 }
 
 .title {
   font-size: 32px;
   font-weight: 800;
+  color: #542769;
 }
 
 .logout-button {
-  padding: 12px;
-  font-size: 16px;
-  background-color: #007bff;
+  background-color: #7c4994;
   color: #fff;
   border: none;
+  font-size: 16px;
+  padding: 10px 15px;
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.3s;
 }
 
 .view-profile-button {
-  background-color: #007bff;
+  background-color: #7c4994;
   color: white;
   border: none;
+  font-size: 16px;
   padding: 10px 15px;
   border-radius: 5px;
   cursor: pointer;
@@ -34,9 +49,9 @@
 }
 
 .view-profile-button:hover {
-  background-color: #0056b3;
+  background-color: #542769;
 }
 
 .view-profile-button:active {
-  background-color: #003f7f;
+  background-color: #542769;
 }

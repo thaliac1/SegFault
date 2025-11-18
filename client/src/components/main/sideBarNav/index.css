@@ -18,11 +18,11 @@
   border-radius: 5px;
   text-align: center;
   line-height: 40px;
-  color: cornflowerblue;
+  color: #ac85be;
 }
 
 .menu_selected {
-  background: #cccccc;
+  background: #e3d8e8;
 }
 
 .additional-options {
@@ -37,7 +37,7 @@
 }
 
 .message-option-selected {
-  background: #3090e2;
+  background: #ac85be;
   color: white;
   width: 110%;
 }

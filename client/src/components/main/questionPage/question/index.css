@@ -15,7 +15,7 @@
 }
 
 .postTitle {
-  color: cornflowerblue;
+  color: #ac85be;
 }
 
 .question_tags {
@@ -42,7 +42,8 @@
 }
 
 .question_author {
-  color: red;
+  color: #2eb8a3;
+  font-weight: bold;
 }
 
 .question_meta {
@@ -50,18 +51,20 @@
 }
 
 .question .collections-btn {
-  background-color: rgba(81, 51, 166, 0.85);
+  background-color: #7c4994;
   font-weight: bold;
   color: white;
   border: none;
   border-radius: 8px;
-  padding: 10px 5px;
+  padding: 2px 4px;
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.3s ease;
   width: auto;
+  align-self: flex-start;
+  margin: 0;
 }
 
 .question .collections-btn:hover {
-  background-color: darkblue;
+  background-color: #542769;
 }

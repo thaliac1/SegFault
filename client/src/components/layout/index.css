@@ -12,6 +12,7 @@
 .space_between {
   display: flex;
   justify-content: space-between;
+  padding: 2%;
 }
 
 .right_padding {
@@ -25,16 +26,18 @@
 }
 
 .bluebtn {
-  background: #3090e2;
+  background: #7c4994;
   color: #ffffff;
-  border: #000000 1px solid;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
   font-size: 20px;
   padding: 10px 10px 10px 10px;
   margin-right: 5%;
 }
 
 .bluebtn:hover {
-  background: #0056b3;
+  background: #542769;
 }
 
 .btn_indicator_container {
@@ -45,7 +48,7 @@
 }
 
 .form_postBtn {
-  background: #3090e2;
+  background: #7c4994;
   color: #ffffff;
   padding: 10px 20px;
   border: none;
@@ -55,6 +58,6 @@
 
 .mandatory_indicator {
   font-size: 0.8rem;
-  color: red;
+  color: #1da689;
   margin-top: 10px;
 }

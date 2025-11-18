@@ -15,7 +15,7 @@
 }
 
 .chat-header {
-  background-color: #3090e2;
+  background-color: #ac85be;
   color: white;
   padding: 10px 20px;
   text-align: center;
@@ -60,7 +60,7 @@
 .send-button {
   padding: 10px 20px;
   border: none;
-  background-color: #007bff;
+  background-color: #ac85be;
   color: white;
   border-radius: 4px;
   cursor: pointer;
@@ -68,7 +68,7 @@
 }
 
 .send-button:hover {
-  background-color: #0056b3;
+  background-color: #7c4994;
 }
 
 .error-message {
