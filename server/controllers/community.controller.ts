@@ -13,6 +13,7 @@ import {
   createCommunity,
   deleteCommunity,
 } from '../services/community.service';
+import openai from '../utils/openaiClient';
 
 /**
  * This controller handles community-related routes.
@@ -60,6 +61,13 @@ const communityController = (socket: FakeSOSocket) => {
       if ('error' in communities) {
         throw new Error(communities.error);
       }
+
+      // const response = await openai.responses.create({
+      //   model: 'gpt-4',
+      //   input: 'Write a short bedtime story about a unicorn.',
+      // });
+
+      // console.log(response.output_text);
 
       res.json(communities);
     } catch (err: unknown) {
