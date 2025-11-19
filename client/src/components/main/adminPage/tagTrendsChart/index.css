@@ -1,0 +1,68 @@
+.admin-chart-section {
+  margin: 30px 0;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.admin-chart-section h2 {
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.tag-selector {
+  margin: 15px 0;
+}
+
+.tag-selector label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.tag-select {
+  width: 100%;
+  max-width: 400px;
+  min-height: 150px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.help-text {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #666;
+  font-style: italic;
+}
+
+.load-data-btn {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+.load-data-btn:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.load-data-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.error-message {
+  color: #d9534f;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+}
