@@ -121,6 +121,23 @@ const getMostViewedCollections = async (
   return res.data;
 };
 
+/**
+ * Function to get most popular collections by question count.
+ *
+ * @param limit - Number of collections to return.
+ * @returns Array of most popular collections.
+ * @throws Error if there is an issue fetching collections.
+ */
+const getMostPopularCollections = async (
+  limit: number = 20,
+): Promise<PopulatedDatabaseCollection[]> => {
+  const res = await axios.get(`${COLLECTION_API_URL}/getMostPopular?limit=${limit}`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching most popular collections');
+  }
+  return res.data;
+};
+
 export {
   getAllCollectionsByUsername,
   getCollectionById,
@@ -128,4 +145,5 @@ export {
   createCollection,
   deleteCollection,
   getMostViewedCollections,
+  getMostPopularCollections,
 };

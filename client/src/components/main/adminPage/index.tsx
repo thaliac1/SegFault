@@ -7,6 +7,8 @@ import NumQuestionsComponent from './numQuestionsComponent';
 import MostViewedQuestionsChart from './mostViewedQuestionsChart';
 import MostViewedCollectionsChart from './mostViewedCollectionsChart';
 import CommunityViewStatsComponent from './communityViewStatsComponent';
+import MostPopularCollectionsChart from './mostPopularCollectionsChart';
+import TagTrendsChart from './tagTrendsChart';
 
 /**
  * AdminPage component that shows relevant information to the system administrator
@@ -42,6 +44,8 @@ const AdminPage = () => {
       <div className='admin-chart-section'>
         <MostViewedQuestionsChart />
         <MostViewedCollectionsChart />
+        <MostPopularCollectionsChart />
+        <TagTrendsChart />
       </div>
     </div>
   );

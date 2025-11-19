@@ -30,4 +30,24 @@ const getTagByName = async (name: string): Promise<DatabaseTag> => {
   return res.data;
 };
 
-export { getTagsWithQuestionNumber, getTagByName };
+/**
+ * Function to get tag trend data.
+ *
+ * @param tagNames - Array of tag names to track.
+ * @param days - Number of days to look back.
+ * @returns Trend data.
+ * @throws Error if there is an issue fetching trends.
+ */
+const getTagTrends = async (
+  tagNames: string[],
+  days: number = 30,
+): Promise<{ data: Array<Record<string, number | string>> }> => {
+  const tags = tagNames.join(',');
+  const res = await api.get(`${TAG_API_URL}/getTagTrends?tags=${tags}&days=${days}`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching tag trends');
+  }
+  return res.data;
+};
+
+export { getTagsWithQuestionNumber, getTagByName, getTagTrends };

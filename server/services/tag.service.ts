@@ -1,6 +1,7 @@
 import { DatabaseQuestion, DatabaseTag, PopulatedDatabaseQuestion, Tag } from '../types/types';
 import QuestionModel from '../models/questions.model';
 import TagModel from '../models/tags.model';
+import dayjs from 'dayjs';
 
 /**
  * Checks if given question contains any tags from the given list.
@@ -121,5 +122,61 @@ export const getTagCountMap = async (): Promise<Map<string, number> | null | { e
     return tmap;
   } catch (error) {
     return { error: 'Error when constructing tag map' };
+  }
+};
+
+/**
+ * Gets question counts for selected tags.
+ *
+ * @param tagNames - Array of tag names to track
+ * @param days - Number of days to look back
+ * @returns Trend data for the selected tags
+ */
+export const getTagTrends = async (
+  tagNames: string[],
+  days: number = 30,
+): Promise<{
+  data: Array<Record<string, number | string>>;
+}> => {
+  try {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    // Get ALL questions (not just recent ones) with populated tags
+    const allQuestions = await QuestionModel.find().populate<{ tags: DatabaseTag[] }>('tags');
+
+    // Generate date range
+    const dateRange: string[] = [];
+    for (let i = days - 1; i >= 0; i -= 1) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      dateRange.push(dayjs(date).format('YYYY-MM-DD'));
+    }
+
+    // For each date, count total questions for each tag up to that date
+    const data = dateRange.map(dateStr => {
+      const entry: Record<string, number | string> = { date: dateStr };
+
+      for (const tagName of tagNames) {
+        // Count questions with this tag created on or before this date
+        const count = allQuestions.filter(q => {
+          const questionDate = dayjs(q.askDateTime);
+          const currentDate = dayjs(dateStr);
+
+          return (
+            (questionDate.isBefore(currentDate) || questionDate.isSame(currentDate, 'day')) &&
+            q.tags.some(tag => tag.name === tagName)
+          );
+        }).length;
+
+        entry[tagName] = count;
+      }
+
+      return entry;
+    });
+
+    return { data };
+  } catch (error) {
+    return { data: [] };
   }
 };
