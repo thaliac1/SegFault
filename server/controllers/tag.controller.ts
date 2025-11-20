@@ -1,8 +1,7 @@
 import express, { Request, Response, Router } from 'express';
-import { getTagCountMap } from '../services/tag.service';
+import { getTagCountMap, getTagTrends } from '../services/tag.service';
 import TagModel from '../models/tags.model';
 import { DatabaseTag } from '../types/types';
-import { getTagTrends } from '../services/tag.service';
 
 const tagController = () => {
   const router: Router = express.Router();
