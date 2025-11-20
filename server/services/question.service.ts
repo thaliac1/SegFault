@@ -28,6 +28,7 @@ import {
 } from '../utils/sort.util';
 import AggregateQuestionModel from '../models/aggregateQuestion.model';
 import dayjs from 'dayjs';
+import queryAI from './ai.service';
 
 /**
  * Checks if keywords exist in a question's title or text.
@@ -567,5 +568,45 @@ export const getMostViewedQuestions = async (
     return allQuestions.slice(0, limit);
   } catch (error) {
     return [];
+  }
+};
+
+/**
+ * Screens a question to check if it's appropriate using AI.
+ *
+ * @param title - Question title
+ * @param text - Question text
+ * @returns Approval status and reason
+ */
+export const screenQuestion = async (
+  title: string,
+  text: string,
+): Promise<{ approved: boolean; reason?: string } | { error: string }> => {
+  try {
+    const prompt = `You are a content moderator. Analyze this question and determine if it's appropriate for a Q&A platform. 
+    
+Question Title: "${title}"
+Question Text: "${text}"
+
+Respond with ONLY "APPROVED" if appropriate, or "REJECTED: [brief reason]" if inappropriate (spam, offensive, off-topic, etc.)`;
+
+    const response = await queryAI(prompt);
+
+    if ('error' in response) {
+      return { error: response.error };
+    }
+
+    const result = response.response.trim();
+
+    if (result.startsWith('APPROVED')) {
+      return { approved: true };
+    } else if (result.startsWith('REJECTED:')) {
+      return { approved: false, reason: result.replace('REJECTED:', '').trim() };
+    } else {
+      // Fallback if AI doesn't follow format
+      return { approved: true };
+    }
+  } catch (error) {
+    return { error: `Error when screening question: ${error}` };
   }
 };

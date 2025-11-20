@@ -30,6 +30,7 @@ import {
   getCommunityQuestionViewStats,
   getQuestionAggregate,
   getMostViewedQuestions,
+  screenQuestion,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -120,6 +121,21 @@ const questionController = (socket: FakeSOSocket) => {
     const question: Question = req.body;
 
     try {
+      // Screen question with AI first
+      const screenResult = await screenQuestion(question.title, question.text);
+
+      if ('error' in screenResult) {
+        throw new Error('AI screening failed');
+      }
+
+      if (!screenResult.approved) {
+        res
+          .status(400)
+          .send(`Question rejected: ${screenResult.reason || 'Inappropriate content'}`);
+        return;
+      }
+
+      // Continue with existing question creation logic
       const questionswithtags = {
         ...question,
         tags: await processTags(question.tags),
@@ -135,7 +151,6 @@ const questionController = (socket: FakeSOSocket) => {
         throw new Error(result.error);
       }
 
-      // Populates the fields of the question that was added, and emits the new object
       const populatedQuestion = await populateDocument(result._id.toString(), 'question');
 
       if ('error' in populatedQuestion) {

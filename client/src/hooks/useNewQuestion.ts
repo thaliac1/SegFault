@@ -109,10 +109,24 @@ const useNewQuestion = () => {
       community: community ? community._id : null,
     };
 
-    const res = await addQuestion(question);
+    try {
+      const res = await addQuestion(question);
 
-    if (res && res._id) {
-      navigate('/home');
+      if (res && res._id) {
+        navigate('/home');
+      }
+    } catch (error: unknown) {
+      // Handle AI rejection (400 status code)
+      if (error instanceof Error && 'response' in error) {
+        const axiosError = error as { response?: { status?: number; data?: string } };
+        if (axiosError.response?.status === 400) {
+          setTextErr(axiosError.response.data || 'Question rejected');
+        } else {
+          setTextErr('Failed to post question. Please try again.');
+        }
+      } else {
+        setTextErr('Failed to post question. Please try again.');
+      }
     }
   };
 
