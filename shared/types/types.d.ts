@@ -13,3 +13,4 @@ export * from './aggregateUser';
 export * from './aggregateAnswer';
 export * from './aggregateQuestion';
 export * from './communityViewStat';
+export * from './ai';
