@@ -14,6 +14,11 @@ on: # Controls when the action will run.
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   build-and-test: #
+    # env
+    environment: secret
+    env:  # set var
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    
     # The type of runner that the job will run on
     runs-on: ubuntu-24.04
 

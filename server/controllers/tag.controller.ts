@@ -1,5 +1,5 @@
 import express, { Request, Response, Router } from 'express';
-import { getTagCountMap } from '../services/tag.service';
+import { getTagCountMap, getTagTrends } from '../services/tag.service';
 import TagModel from '../models/tags.model';
 import { DatabaseTag } from '../types/types';
 
@@ -59,9 +59,30 @@ const tagController = () => {
     }
   };
 
+  /**
+   * Gets tag trend data for selected tags.
+   *
+   * @param req - The request object.
+   * @param res - The response object.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getTagTrendsRoute = async (req: express.Request, res: Response): Promise<void> => {
+    const tagNames = (req.query.tags as string)?.split(',') || [];
+    const days = parseInt(req.query.days as string) || 30;
+
+    try {
+      const trends = await getTagTrends(tagNames, days);
+      res.status(200).json(trends);
+    } catch (err: unknown) {
+      res.status(500).send(`Error fetching tag trends: ${(err as Error).message}`);
+    }
+  };
+
   // Add appropriate HTTP verbs and their endpoints to the router.
   router.get('/getTagsWithQuestionNumber', getTagsWithQuestionNumber);
   router.get('/getTagByName/:name', getTagByName); // New endpoint to get tag by name
+  router.get('/getTagTrends', getTagTrendsRoute);
 
   return router;
 };

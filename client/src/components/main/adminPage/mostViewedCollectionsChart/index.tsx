@@ -37,7 +37,7 @@ const MostViewedCollectionsChart = () => {
             <XAxis dataKey='name' angle={-45} textAnchor='end' height={100} />
             <YAxis />
             <Tooltip />
-            <Legend />
+            <Legend verticalAlign='top' height={36} />
             <Bar dataKey='views' fill='#82ca9d' name='Views' />
           </BarChart>
         </ResponsiveContainer>

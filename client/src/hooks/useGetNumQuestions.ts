@@ -2,7 +2,7 @@ import { getNumQuestions } from '../services/questionService';
 import { useState } from 'react';
 
 /**
- * Custom hook for fetching number of answers fort today's date
+ * Custom hook for fetching number of answers for today's date
  *
  */
 const useGetNumQuestions = () => {

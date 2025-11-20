@@ -200,3 +200,24 @@ export const getMostViewedCollections = async (
     return [];
   }
 };
+
+/**
+ * Gets the collections with the most questions.
+ *
+ * @param limit - Number of collections to return (default 20)
+ * @returns Array of collections sorted by question count
+ */
+export const getMostPopularCollections = async (
+  limit: number = 20,
+): Promise<DatabaseCollection[]> => {
+  try {
+    const collections = await CollectionModel.find();
+
+    // Sort by question count
+    const sorted = collections.sort((a, b) => b.questions.length - a.questions.length);
+
+    return sorted.slice(0, limit);
+  } catch (error) {
+    return [];
+  }
+};

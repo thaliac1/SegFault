@@ -15,6 +15,7 @@ import {
   getCollectionQuestionCountById,
   addQuestionToCollection as toggleSaveQuestionToCollection,
   getMostViewedCollections,
+  getMostPopularCollections,
 } from '../services/collection.service';
 import { populateDocument } from '../utils/database.util';
 
@@ -261,6 +262,25 @@ const collectionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Gets the most popular collections by question count.
+   *
+   * @param req - The request object with optional limit query parameter.
+   * @param res - The response object.
+   *
+   * @returns `void`.
+   */
+  const getMostPopularRoute = async (req: express.Request, res: Response): Promise<void> => {
+    const limit = parseInt(req.query.limit as string) || 20;
+
+    try {
+      const collections = await getMostPopularCollections(limit);
+      res.status(200).json(collections);
+    } catch (err: unknown) {
+      res.status(500).send(`Error fetching most popular collections: ${(err as Error).message}`);
+    }
+  };
+
   router.post('/create', createCollectionRoute);
   router.delete('/delete/:collectionId', deleteCollectionRoute);
   router.patch('/toggleSaveQuestion', toggleSaveQuestionRoute);
@@ -268,6 +288,7 @@ const collectionController = (socket: FakeSOSocket) => {
   router.get('/getCollectionById/:collectionId', getCollectionByIdRoute);
   router.get('/getCollectionQuestionCountById/:collectionId', getCollectionQuestionCountByIdRoute);
   router.get('/getMostViewed', getMostViewedRoute);
+  router.get('/getMostPopular', getMostPopularRoute);
 
   return router;
 };
