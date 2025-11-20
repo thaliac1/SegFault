@@ -24,8 +24,8 @@ const useAuthCallback = () => {
         // user is authenticated with Auth0, create in DB or login
 
         // create user identifier
-        const provider = user.sub.split('|')[0];
-        const username = `${user.nickname}_${provider}`;
+        const random = Math.random().toString(36).slice(2)); // base36 (alphanumeric) random string
+        const username = `${user.nickname}_${random}`;
 
         // determine if user exists
         let existing = null; // default to null, user does not exist
