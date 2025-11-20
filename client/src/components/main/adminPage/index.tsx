@@ -1,5 +1,6 @@
 import './index.css';
 import useUserContext from '../../../hooks/useUserContext';
+import useAdminPage from '../../../hooks/useAdminPage';
 import NumAnswersComponent from './numAnswersComponent';
 import NumUsersComponent from './numUsersComponent';
 import dayjs from 'dayjs';
@@ -15,6 +16,8 @@ import TagTrendsChart from './tagTrendsChart';
  */
 const AdminPage = () => {
   const { user } = useUserContext();
+  const { aiResponse } = useAdminPage();
+
   // Temporary hack: only allow 'admin' user
   if (user.username !== 'admin') {
     return (
@@ -31,6 +34,7 @@ const AdminPage = () => {
     <div className='admin-page'>
       <h1>System Administration</h1>
       <h2>Current Date: {today}</h2>
+      <h3>System Status: {aiResponse}</h3>
       <h3>Usage Metrics</h3>
       <div className='num-metrics'>
         <NumAnswersComponent />
