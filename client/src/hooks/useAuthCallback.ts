@@ -1,6 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
+import md5 from 'md5';
 import useLoginContext from './useLoginContext';
 import { getUserByUsername, createUser, loginUser } from '../services/userService';
 
@@ -24,7 +25,8 @@ const useAuthCallback = () => {
         // user is authenticated with Auth0, create in DB or login
 
         // create user identifier
-        const random = Math.random().toString(36).slice(2)); // base36 (alphanumeric) random string
+        const platform = user.sub.split('|')[0];
+        const random = md5(`${user.nickname}|${platform}`).substring(0, 6);
         const username = `${user.nickname}_${random}`;
 
         // determine if user exists
