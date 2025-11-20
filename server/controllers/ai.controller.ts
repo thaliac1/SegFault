@@ -1,7 +1,6 @@
 import express, { Response } from 'express';
 import { AIRequest, FakeSOSocket } from '../types/types';
-import { queryAI } from '../services/ai.service';
-
+import queryAI from '../services/ai.service';
 
 const aiController = (socket: FakeSOSocket) => {
   const router = express.Router();

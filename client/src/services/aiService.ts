@@ -9,7 +9,7 @@ const AI_API_URL = `/api/ai`;
  * @param prompt - The prompt to send.
  * @throws Error Throws an error if the request fails or the response status is not 200.
  */
-export const queryAI = async (prompt: string): Promise<AIAnswerResponse> => {
+const queryAI = async (prompt: string): Promise<AIAnswerResponse> => {
   const data = { prompt };
 
   const res = await api.post(`${AI_API_URL}/queryAI`, data);
@@ -18,3 +18,5 @@ export const queryAI = async (prompt: string): Promise<AIAnswerResponse> => {
   }
   return res.data;
 };
+
+export default queryAI;

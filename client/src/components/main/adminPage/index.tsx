@@ -16,7 +16,8 @@ import TagTrendsChart from './tagTrendsChart';
  */
 const AdminPage = () => {
   const { user } = useUserContext();
-  
+  const { aiResponse } = useAdminPage();
+
   // Temporary hack: only allow 'admin' user
   if (user.username !== 'admin') {
     return (
@@ -27,7 +28,6 @@ const AdminPage = () => {
     );
   }
 
-  const { aiResponse } = useAdminPage();
   const today = dayjs().format('YYYY-MM-DD');
 
   return (
