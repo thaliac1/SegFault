@@ -33,7 +33,12 @@ const AuthZeroLogin = () => {
 
   // user is not authenticated, show them the login page
   return (
-    <div className='container'>
+    <div
+      aria-label="The landing page for FakeStackOverflow. 
+    In the center of the screen, it reads 'Welcome to FakeStackOverflow!'
+    Below, it says 'To get started, login with Auth0 below'.
+    A gray 'Log In' button beneath can be pressed to log in with a third-party."
+      className='container'>
       <h2>Welcome to FakeStackOverflow!</h2>
       <h3>To get started, log in with Auth0 below</h3>
       <button onClick={() => loginWithRedirect()}>Log In</button>
