@@ -1,7 +1,6 @@
 import './index.css';
 import { Link } from 'react-router-dom';
 import useAuth from '../../../hooks/useAuth';
-import TermsOfServiceComponent from '../termsOfServiceComponent';
 
 /**
  * Renders a signup form with username, password, and password confirmation inputs,

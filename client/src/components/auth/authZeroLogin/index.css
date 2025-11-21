@@ -1,4 +1,3 @@
-/* Container styles */
 .container {
   display: flex;
   flex-direction: column;
@@ -9,29 +8,30 @@
   padding: 20px;
 }
 
-/* Heading styles */
 .container h2 {
-  font-size: 2rem;
-  color: #333;
+  font-size: 2.75rem;
+  color: #2e0c3d;
   margin-bottom: 10px;
+  align-items: center;
 }
 
 .container h3 {
   font-size: 1.5rem;
   color: #555;
   margin-bottom: 20px;
+  align-items: center;
 }
 
 .container h4 {
   font-size: 1rem;
   color: #666;
-  margin: 15px 0 5px; /* Adjusted for better spacing */
-  text-align: left; /* Align text to the left */
-  width: 100%; /* Ensure alignment respects the form's width */
-  max-width: 400px; /* Match the form's max width */
+  margin: 15px 0 5px;
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+  align-items: center;
 }
 
-/* Form styles */
 form {
   width: 100%;
   max-width: 400px;
@@ -40,7 +40,6 @@ form {
   gap: 15px;
 }
 
-/* Input styles */
 .input-text {
   padding: 12px;
   font-size: 16px;
@@ -60,10 +59,9 @@ form {
   box-shadow: 0 0 5px #ac85be;
 }
 
-/* Button styles */
 .login-button {
   padding: 12px;
-  font-size: 16px;
+  font-size: 20px;
   background-color: #ac85be;
   color: #fff;
   border: none;
@@ -78,22 +76,6 @@ form {
 
 .login-button:active {
   background-color: #542769;
-}
-
-/* Signup link styles */
-.signup-link {
-  margin-top: 30px; /* Increased spacing */
-  font-size: 14px;
-  color: #ac85be;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.3s;
-  text-align: center; /* Center the link */
-}
-
-.signup-link:hover {
-  color: #7c4994;
-  text-decoration: underline;
 }
 
 .error-message {
