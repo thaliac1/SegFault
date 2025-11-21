@@ -12,12 +12,12 @@ const Signup = () => {
     password,
     passwordConfirmation,
     showPassword,
-    agreedToTerms,
+    // agreedToTerms,
     err,
     handleSubmit,
     handleInputChange,
     togglePasswordVisibility,
-    toggleUserTermsOfService,
+    // toggleUserTermsOfService,
   } = useAuth('signup');
 
   return (
@@ -64,10 +64,10 @@ const Signup = () => {
         <button type='submit' className='login-button'>
           Submit
         </button>
-        <TermsOfServiceComponent
+        {/* <TermsOfServiceComponent
           checked={agreedToTerms}
           onClickFunction={toggleUserTermsOfService}
-        />
+        /> */}
       </form>
       {err && <p className='error-message'>{err}</p>}
       <Link to='/' className='login-link'>
