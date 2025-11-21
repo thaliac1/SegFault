@@ -1,3 +1,13 @@
+jest.mock('../../utils/openaiClient', () => ({
+  __esModule: true,
+  default: {
+    responses: {
+      create: jest.fn(),
+    },
+  },
+}));
+
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import supertest from 'supertest';
 import { app } from '../../app';
@@ -15,6 +25,7 @@ import {
   VoteResponse,
 } from '../../types/types';
 
+const screenQuestionSpy = jest.spyOn(questionUtil, 'screenQuestion');
 const addVoteToQuestionSpy = jest.spyOn(questionUtil, 'addVoteToQuestion');
 const getQuestionsByOrderSpy: jest.SpyInstance = jest.spyOn(questionUtil, 'getQuestionsByOrder');
 const filterQuestionsBySearchSpy: jest.SpyInstance = jest.spyOn(
@@ -206,6 +217,13 @@ const simplifyQuestion = (question: PopulatedDatabaseQuestion) => ({
 });
 
 const EXPECTED_QUESTIONS = MOCK_POPULATED_QUESTIONS.map(question => simplifyQuestion(question));
+
+beforeEach(() => {
+  jest.clearAllMocks();
+
+  // Mock AI screening to always approve during tests
+  screenQuestionSpy.mockResolvedValue({ approved: true });
+});
 
 describe('Test questionController', () => {
   describe('POST /addQuestion', () => {
@@ -919,12 +937,10 @@ describe('Test questionController', () => {
       getCommunityQuestionsSpy.mockResolvedValueOnce([mockCommunityDatabaseQuestion]);
       populateDocumentSpy.mockResolvedValueOnce(mockCommunityPopulatedQuestion);
 
-      // Making the request
       const response = await supertest(app).get(
         '/api/question/getCommunityQuestions/65e9b58910afe6e94fc6e6f1',
       );
 
-      // Asserting the response
       expect(response.status).toBe(200);
       expect(response.body).toEqual([
         {

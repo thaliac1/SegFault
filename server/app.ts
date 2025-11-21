@@ -25,6 +25,7 @@ import gameController from './controllers/game.controller';
 import collectionController from './controllers/collection.controller';
 import communityController from './controllers/community.controller';
 import aiController from './controllers/ai.controller';
+import path from 'path';
 
 const MONGO_URL = `${process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017'}/fake_so`;
 const PORT = parseInt(process.env.PORT || '8000');
@@ -74,7 +75,7 @@ app.use(express.json());
 try {
   app.use(
     OpenApiValidator.middleware({
-      apiSpec: './openapi.yaml',
+      apiSpec: path.join(__dirname, 'openapi.yaml'),
       validateRequests: true,
       validateResponses: true,
       ignoreUndocumented: true, // Only validate paths defined in the spec
@@ -113,7 +114,7 @@ app.use('/api/collection', collectionController(socket));
 app.use('/api/community', communityController(socket));
 app.use('/api/ai', aiController(socket));
 
-const openApiDocument = yaml.parse(fs.readFileSync('./openapi.yaml', 'utf8'));
+const openApiDocument = yaml.parse(fs.readFileSync(path.join(__dirname, 'openapi.yaml'), 'utf8'));
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 console.log('Swagger UI is available at /api/docs');
 
