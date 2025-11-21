@@ -223,6 +223,22 @@ const getMostViewedQuestions = async (limit: number = 20): Promise<PopulatedData
   return res.data;
 };
 
+/**
+ * Function to get AI recommendation for a flagged question.
+ *
+ * @param qid - The ID of the question.
+ * @returns AI recommendation.
+ * @throws Error if there is an issue getting recommendation.
+ */
+const getAIRecommendation = async (qid: string): Promise<{ recommendation: string }> => {
+  const data = { qid };
+  const res = await api.post(`${QUESTION_API_URL}/getAIRecommendation`, data);
+  if (res.status !== 200) {
+    throw new Error('Error while getting AI recommendation');
+  }
+  return res.data;
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -238,4 +254,5 @@ export {
   getNumQuestions,
   getMostViewedQuestions,
   getCommunityQuestionViewStats,
+  getAIRecommendation,
 };

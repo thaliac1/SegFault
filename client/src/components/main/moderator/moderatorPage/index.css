@@ -20,11 +20,10 @@
 }
 
 .report-information {
-  color: black;
-  margin-top: 5px;
   display: flex;
-  gap: 10px;
-  align-items: center;
+  flex-direction: column;  /* Stack children vertically */
+  gap: 15px;
+  margin-top: 15px;
 }
 
 .report-information .p {
@@ -32,4 +31,27 @@
   margin-top: 5px;
   display: flex;
   align-items: center;
+}
+
+.ai-recommendation-section {
+  /* AI recommendation gets its own line */
+  margin: 10px 0;
+}
+
+.report-meta {
+  display: flex;
+  flex-direction: row;  /* Keep report count and status horizontal */
+  gap: 20px;
+  align-items: center;
+}
+
+.report-count,
+.report-status {
+  margin: 0;
+}
+
+.moderator-actions {
+  display: flex;
+  flex-direction: row;  /* Keep buttons horizontal */
+  gap: 10px;
 }

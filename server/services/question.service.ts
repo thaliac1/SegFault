@@ -610,3 +610,44 @@ Respond with ONLY "APPROVED" if appropriate, or "REJECTED: [brief reason]" if in
     return { error: `Error when screening question: ${error}` };
   }
 };
+
+/**
+ * Gets AI recommendation for a flagged question.
+ *
+ * @param qid - The question ID
+ * @returns AI recommendation
+ */
+export const getAIRecommendationForQuestion = async (
+  qid: string,
+): Promise<{ recommendation: string } | { error: string }> => {
+  try {
+    const question = await QuestionModel.findById(qid);
+
+    if (!question) {
+      return { error: 'Question not found' };
+    }
+
+    const prompt = `You are a content moderator reviewing a flagged question. This question passed through initial screening 
+                    but has been reported by ${question.reportedBy?.length || 0} user(s).
+
+Question Title: "${question.title}"
+Question Text: "${question.text}"
+
+Provide a brief recommendation (2-3 sentences) on whether this question should be:
+1. Kept (seems appropriate despite reports)
+2. Hidden (temporarily while investigating)
+3. Removed (violates guidelines. can be more subtle bullying, advertisement, spam, harassment)
+
+Explain your reasoning.`;
+
+    const response = await queryAI(prompt);
+
+    if ('error' in response) {
+      return { error: response.error };
+    }
+
+    return { recommendation: response.response };
+  } catch (error) {
+    return { error: `Error getting AI recommendation: ${error}` };
+  }
+};

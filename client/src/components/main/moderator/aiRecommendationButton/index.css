@@ -1,0 +1,41 @@
+.ai-recommendation-section {
+  margin: 15px 0;
+}
+
+.ai-recommendation-btn {
+  padding: 8px 16px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.ai-recommendation-btn:hover:not(:disabled) {
+  background-color: #5a6268;
+}
+
+.ai-recommendation-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.ai-recommendation-box {
+  padding: 15px;
+  background-color: #e7f3ff;
+  border-left: 4px solid #007bff;
+  margin-top: 10px;
+  border-radius: 4px;
+}
+
+.ai-recommendation-box strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #007bff;
+}
+
+.ai-recommendation-box p {
+  margin: 0;
+  line-height: 1.5;
+}
