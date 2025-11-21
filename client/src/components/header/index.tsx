@@ -16,28 +16,31 @@ const Header = () => {
   const navigate = useNavigate();
   return (
     <div id='header' className='header'>
-      <div></div>
-      <div className='title'>Fake Stack Overflow</div>
-      <input
-        id='searchBar'
-        placeholder='Search ...'
-        type='text'
-        value={val}
-        onChange={handleInputChange}
-        onKeyDown={handleKeyDown}
-      />
-      <button
-        onClick={() => {
-          logout({ logoutParams: { returnTo: window.location.origin } });
-        }}
-        className='logout-button'>
-        Log out
-      </button>
-      <button
-        className='view-profile-button'
-        onClick={() => navigate(`/user/${currentUser.username}`)}>
-        View Profile
-      </button>
+      <div className='left'>
+        <div className='title'>SegFault</div>
+      </div>
+      <div className='right'>
+        <input
+          id='searchBar'
+          placeholder='Search ...'
+          type='text'
+          value={val}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+        />
+        <button
+          onClick={() => {
+            logout({ logoutParams: { returnTo: window.location.origin } });
+          }}
+          className='logout-button'>
+          Log out
+        </button>
+        <button
+          className='view-profile-button'
+          onClick={() => navigate(`/user/${currentUser.username}`)}>
+          View Profile
+        </button>
+      </div>
     </div>
   );
 };

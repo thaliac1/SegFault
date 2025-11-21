@@ -1,23 +1,23 @@
 .new-user-heading {
-    font-size: 25px;
-    color: green;
-    font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 25px;
+  color: green;
+  font-family: 'Lucida Console', 'Courier New', monospace;
 }
 
 .new-user-stat {
-    font-size: 40px;
-    color: green;
+  font-size: 40px;
+  color: green;
 }
 
 .active-user-heading {
-    font-size: 25px;
-    color: blue;
-    font-family: "Lucida Console", "Courier New", monospace;
+  font-size: 25px;
+  color: #7c4994;
+  font-family: 'Lucida Console', 'Courier New', monospace;
 }
 
 .active-user-stat {
-    font-size: 40px;
-    color: blue;
+  font-size: 40px;
+  color: #7c4994;
 }
 
 .user-metrics {
@@ -27,7 +27,7 @@
 }
 
 .box {
-    text-align: center;
-    border: 1px solid black;
-    border-radius: 10px;
+  text-align: center;
+  border: 1px solid black;
+  border-radius: 10px;
 }

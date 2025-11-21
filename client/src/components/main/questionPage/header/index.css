@@ -1,0 +1,44 @@
+.questions-overview {
+  padding: 2%;
+}
+
+.questions-overview .right_padding {
+  padding: 0;
+}
+
+.questions-overview .space_between {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.questions-overview .btns {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.questions-overview .btn {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: max-content;
+  padding: 1% 2%;
+}
+
+.question-count {
+  display: flex;
+  align-items: center;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.questions-overview,
+.btn label,
+.btn span,
+.btn-text {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

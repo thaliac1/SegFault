@@ -32,16 +32,20 @@ const QuestionHeader = ({ titleText, qcnt, setQuestionOrder }: QuestionHeaderPro
       <div className='bold_title'>{titleText}</div>
       <AskQuestionButton />
     </div>
-    <div className='space_between right_padding'>
-      <div id='question_count'>{qcnt} questions</div>
-      <div className='btns'>
-        {Object.keys(orderTypeDisplayName).map(order => (
-          <OrderButton
-            key={order}
-            orderType={order as OrderType}
-            setQuestionOrder={setQuestionOrder}
-          />
-        ))}
+    <div className='questions-overview'>
+      <div className='space_between right_padding'>
+        <div className='question-count' id='question_count'>
+          {qcnt} questions
+        </div>
+        <div className='btns'>
+          {Object.keys(orderTypeDisplayName).map(order => (
+            <OrderButton
+              key={order}
+              orderType={order as OrderType}
+              setQuestionOrder={setQuestionOrder}
+            />
+          ))}
+        </div>
       </div>
     </div>
   </div>

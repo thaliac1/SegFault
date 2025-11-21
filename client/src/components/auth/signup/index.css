@@ -56,15 +56,15 @@ form {
 }
 
 .input-text:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+  border-color: #ac85be;
+  box-shadow: 0 0 5px #ac85be;
 }
 
 /* Button styles */
 .signup-button {
   padding: 12px;
   font-size: 16px;
-  background-color: #007bff;
+  background-color: #ac85be;
   color: #fff;
   border: none;
   border-radius: 5px;
@@ -84,7 +84,7 @@ form {
 .login-link {
   margin-top: 30px; /* Increased spacing */
   font-size: 14px;
-  color: #007bff;
+  color: #ac85be;
   text-decoration: none;
   cursor: pointer;
   transition: color 0.3s;
