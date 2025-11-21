@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 /* eslint no-console: "off" */
 
 let logs: string[] = [];

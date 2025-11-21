@@ -1,3 +1,13 @@
+jest.mock('../../utils/openaiClient', () => ({
+  __esModule: true,
+  default: {
+    responses: {
+      create: jest.fn(),
+    },
+  },
+}));
+
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import supertest from 'supertest';
 import { app } from '../../app';
@@ -932,7 +942,17 @@ describe('Test questionController', () => {
       );
 
       expect(response.status).toBe(200);
-      expect(response.body).toEqual([simplifyQuestion(mockCommunityPopulatedQuestion)]);
+      expect(response.body).toEqual([
+        {
+          ...simplifyQuestion(mockCommunityPopulatedQuestion),
+          community: {
+            ...mockCommunityPopulatedQuestion.community,
+            _id: mockCommunityPopulatedQuestion.community?._id.toString(),
+            createdAt: mockCommunityPopulatedQuestion.community?.createdAt.toISOString(),
+            updatedAt: mockCommunityPopulatedQuestion.community?.updatedAt.toISOString(),
+          },
+        },
+      ]);
     });
 
     it('should return 404 if no params are provided', async () => {
