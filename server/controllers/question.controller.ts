@@ -31,6 +31,7 @@ import {
   getQuestionAggregate,
   getMostViewedQuestions,
   screenQuestion,
+  getAIRecommendationForQuestion,
 } from '../services/question.service';
 import { processTags } from '../services/tag.service';
 import { populateDocument } from '../utils/database.util';
@@ -522,6 +523,35 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Gets AI recommendation for a flagged question.
+   *
+   * @param req - The request object containing qid.
+   * @param res - The response object.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getAIRecommendationRoute = async (req: VoteRequest, res: Response): Promise<void> => {
+    const { qid } = req.body;
+
+    if (!qid) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      const result = await getAIRecommendationForQuestion(qid);
+
+      if ('error' in result) {
+        throw new Error(result.error);
+      }
+
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error getting AI recommendation: ${(error as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -539,6 +569,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getCommunityQuestionViewStats', getCommunityQuestionViewStatsRoute);
   router.get('/getNumQuestions', getNumQuestionsRoute);
   router.get('/getMostViewed', getMostViewedRoute);
+  router.post('/getAIRecommendation', getAIRecommendationRoute);
 
   return router;
 };
