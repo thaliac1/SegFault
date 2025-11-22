@@ -10,16 +10,18 @@ const CommunityViewStatsComponent = () => {
 
   return (
     <div>
-      <select className='form_communitySelect' onChange={updateCommunityMetrics}>
-        <option key='' value=''>
-          Select Community
-        </option>
-        {communities.map(com => (
-          <option key={com.communityId.toString()} value={com.communityId.toString()}>
-            {com.communityName}
+      <div className='select-wrapper'>
+        <select className='form_community_select' onChange={updateCommunityMetrics}>
+          <option key='' value=''>
+            Select Community
           </option>
-        ))}
-      </select>
+          {communities.map(com => (
+            <option key={com.communityId.toString()} value={com.communityId.toString()}>
+              {com.communityName}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className='box'>
         <p className='total-questions-heading'>Total Questions</p>
         <p className='total-questions-stat'>{totalQuestions}</p>

@@ -30,6 +30,8 @@
   flex-direction: column;
   padding: 4% 0 4% 0;
   align-items: center;
+  background: #e3d8e8;
+  border-radius: 5px;
 }
 
 .message-options {

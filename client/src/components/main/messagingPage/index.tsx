@@ -12,7 +12,7 @@ const MessagingPage = () => {
   return (
     <div className='chat-room'>
       <div className='chat-header'>
-        <h2>Chat Room</h2>
+        <h2>Global Chat Room</h2>
       </div>
       <div className='chat-messages'>
         {messages.map(message => (

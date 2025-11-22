@@ -26,6 +26,7 @@ const DirectMessage = () => {
 
   return (
     <>
+      <div className='title'>Direct Messages</div>
       <div className='create-panel'>
         <button
           className='custom-button'

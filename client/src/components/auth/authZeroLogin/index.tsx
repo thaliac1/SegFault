@@ -47,6 +47,9 @@ const AuthZeroLogin = () => {
         Log in powered by Auth0. By logging in, you agree to our{' '}
         <Link to='/tos'>Terms of Service</Link>
       </h4>
+      <Link to='/oldlogin' className='old-login-link'>
+        <h4>Or use this old login link rn for testing </h4>
+      </Link>
     </div>
   );
 };
