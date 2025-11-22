@@ -12,7 +12,7 @@ import {
 } from 'recharts';
 
 const MostViewedCollectionsChart = () => {
-  const { mostViewedCollections, loading, errorMessage, fetchMostViewed } =
+  const { mostViewedCollections, loading, errorMessage, fetchMostViewed, aiResponse } =
     useGetMostViewedCollections();
 
   // Transform data for chart
@@ -27,6 +27,7 @@ const MostViewedCollectionsChart = () => {
       <button onClick={() => fetchMostViewed(20)} disabled={loading} className='load-data-btn'>
         {loading ? 'Loading...' : 'Load Data'}
       </button>
+      {aiResponse != '' ? <p>{aiResponse}</p> : ''}
 
       {errorMessage && <p className='error-message'>{errorMessage}</p>}
 

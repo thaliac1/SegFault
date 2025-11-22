@@ -1,6 +1,7 @@
-import { CommunityViewStat } from '@fake-stack-overflow/shared';
+import { CommunityViewStat, AIAnswerResponse } from '@fake-stack-overflow/shared';
 import { getCommunityQuestionViewStats } from '../services/questionService';
 import { useEffect, useState, ChangeEvent } from 'react';
+import queryAI from '../services/aiService';
 
 /**
  * Custom hook for fetching number of users for today's date
@@ -13,6 +14,7 @@ const useGetCommunityViews = () => {
   const [totalQuestions, setTotalQuestions] = useState<number>(0);
   const [memberViews, setMemberViews] = useState<number>(0);
   const [nonMemberViews, setNonMemberViews] = useState<number>(0);
+  const [aiResponse, setAiResponse] = useState<string>('');
 
   useEffect(() => {
     // Fetch the community stats initially
@@ -24,7 +26,7 @@ const useGetCommunityViews = () => {
     getCommunityStats();
   }, []);
 
-  const updateCommunityMetrics = (event: ChangeEvent<HTMLSelectElement>) => {
+  const updateCommunityMetrics = async (event: ChangeEvent<HTMLSelectElement>) => {
     const selectedCommunity = communities.find(
       com => com.communityId.toString() === event.target.value,
     );
@@ -38,6 +40,17 @@ const useGetCommunityViews = () => {
     setTotalQuestions(selectedCommunity.totalQuestions);
     setMemberViews(selectedCommunity.memberViews);
     setNonMemberViews(selectedCommunity.nonMemberViews);
+
+    // Get AI to create a summary of the data
+    const prompt = `Create a brief 1-sentence summary based on the following data for a community. Keep it under 30 words. Name: ${selectedCommunity.communityName}. Total Questions: ${selectedCommunity.totalQuestions}. Member Views: ${selectedCommunity.memberViews}. Non-Member Views: ${selectedCommunity.nonMemberViews}`;
+    const resp: AIAnswerResponse = await queryAI(prompt);
+
+    if ('error' in resp) {
+      setAiResponse(`Error occurred fetching AI summary. ${resp.error}`);
+      return;
+    }
+
+    setAiResponse(resp.response);
   };
 
   return {
@@ -49,6 +62,7 @@ const useGetCommunityViews = () => {
     memberViews,
     nonMemberViews,
     updateCommunityMetrics,
+    aiResponse,
   };
 };
 

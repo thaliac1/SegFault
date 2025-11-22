@@ -5,8 +5,14 @@ import useGetCommunityViews from '../../../../hooks/useGetCommunityViews';
  * CommunityViewStats component that shows question views for a given community
  */
 const CommunityViewStatsComponent = () => {
-  const { communities, totalQuestions, memberViews, nonMemberViews, updateCommunityMetrics } =
-    useGetCommunityViews();
+  const {
+    communities,
+    totalQuestions,
+    memberViews,
+    nonMemberViews,
+    updateCommunityMetrics,
+    aiResponse,
+  } = useGetCommunityViews();
 
   return (
     <div>
@@ -20,6 +26,7 @@ const CommunityViewStatsComponent = () => {
           </option>
         ))}
       </select>
+      {aiResponse != '' ? <p>{aiResponse}</p> : ''}
       <div className='box'>
         <p className='total-questions-heading'>Total Questions</p>
         <p className='total-questions-stat'>{totalQuestions}</p>
