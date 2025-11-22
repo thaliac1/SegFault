@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import queryAI from '../services/aiService';
 
 /**
- * Custom hook for fetching number of answers fort today's date
+ * Custom hook for fetching number of answers from today's date
  *
  */
 const useAdminPage = () => {
