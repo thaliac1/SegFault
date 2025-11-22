@@ -2,12 +2,14 @@ import './index.css';
 import useAllCommunitiesPage from '../../../../hooks/useAllCommunitiesPage';
 import CommunityCard from '../communityCard';
 import NewCommunityButton from '../newCommunityButton';
+import useCommunitiesAi from '../../../../hooks/useCommunitiesAi';
 
 /**
  * AllCommunitiesPage component displays a list of communities and allows users to search for and join them.
  */
 const AllCommunitiesPage = () => {
   const { communities, search, handleInputChange, error, setError } = useAllCommunitiesPage();
+  const { aiResponse } = useCommunitiesAi();
 
   return (
     <div className='community-page'>
@@ -23,6 +25,7 @@ const AllCommunitiesPage = () => {
         <NewCommunityButton />
       </div>
       {error && <p className='community-error'>{error}</p>}
+      {aiResponse}
       <div className='communities-list'>
         {communities
           .filter(community => community.name.toLowerCase().includes(search))

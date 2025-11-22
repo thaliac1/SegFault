@@ -118,7 +118,7 @@ export const loginUser = async (loginCredentials: UserCredentials): Promise<User
 
     // Get aggregate of active users for today's date
     const today = dayjs().format('YYYY-MM-DD');
-    let aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOne(
+    let aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOneAndUpdate(
       { date: today },
       { upsert: true, new: true },
     );

@@ -34,7 +34,10 @@ const AdminPage = () => {
     <div className='admin-page'>
       <h1>System Administration</h1>
       <h2>Current Date: {today}</h2>
-      <h3>System Status: {aiResponse}</h3>
+      <h3>
+        System Summary: <br></br>
+      </h3>
+      <h4>{aiResponse}</h4>
       <h3>Usage Metrics</h3>
       <div className='num-metrics'>
         <NumAnswersComponent />
