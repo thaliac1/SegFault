@@ -30,7 +30,6 @@
   flex-direction: column;
   padding: 4% 0 4% 0;
   align-items: center;
-  background: #e3d8e8;
   border-radius: 5px;
 }
 
@@ -42,4 +41,27 @@
   background: #ac85be;
   color: white;
   width: 110%;
+}
+
+/* Parent item has a chevron */
+.menu_button {
+  position: relative;
+}
+
+/* Chevron shape */
+.chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #ac85be;
+  border-bottom: 2px solid #ac85be;
+  transform: translateY(-50%) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+/* Rotate chevron downward when submenu is open */
+.menu_open .chevron {
+  transform: translateY(-50%) rotate(135deg);
 }
