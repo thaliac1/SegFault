@@ -5,6 +5,7 @@ import QuestionView from '../../questionPage/question';
 import ConfirmReportButton from '../confirmReportButton';
 import PermDeleteButton from '../permDeleteButton';
 import RejectReportButton from '../rejectReportButton';
+import AIRecommendationButton from '../aiRecommendationButton';
 
 const ModeratorPage = () => {
   const { user } = useUserContext();
@@ -51,23 +52,33 @@ const ModeratorPage = () => {
             <div key={question._id.toString()} className='reported-question-item'>
               <QuestionView question={question} />
               <div className='report-information'>
-                <p className='report-count'>
-                  Reported by {question.reportedBy?.length || 0}{' '}
-                  {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
-                </p>
-                <p>Status: {question.isHidden ? 'Hidden' : 'Public'}</p>
-                <ConfirmReportButton
-                  question={question}
-                  refreshReportedQuestions={refreshReportedQuestions}
-                />
-                <PermDeleteButton
-                  question={question}
-                  refreshReportedQuestions={refreshReportedQuestions}
-                />
-                <RejectReportButton
-                  question={question}
-                  refreshReportedQuestions={refreshReportedQuestions}
-                />
+                {/* Line 1: Report count and status */}
+                <div className='report-meta'>
+                  <p className='report-count'>
+                    Reported by {question.reportedBy?.length || 0}{' '}
+                    {(question.reportedBy?.length || 0) === 1 ? 'user' : 'users'}
+                  </p>
+                  <p className='report-status'>Status: {question.isHidden ? 'Hidden' : 'Public'}</p>
+                </div>
+
+                {/* Line 2: AI Recommendation */}
+                <AIRecommendationButton question={question} />
+
+                {/* Line 3: Moderator Actions */}
+                <div className='moderator-actions'>
+                  <ConfirmReportButton
+                    question={question}
+                    refreshReportedQuestions={refreshReportedQuestions}
+                  />
+                  <PermDeleteButton
+                    question={question}
+                    refreshReportedQuestions={refreshReportedQuestions}
+                  />
+                  <RejectReportButton
+                    question={question}
+                    refreshReportedQuestions={refreshReportedQuestions}
+                  />
+                </div>
               </div>
             </div>
           ))}
