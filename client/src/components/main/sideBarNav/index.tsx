@@ -37,9 +37,14 @@ const SideBarNav = () => {
       <NavLink
         to='/messaging'
         id='menu_messaging'
-        className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}
+        className={({ isActive }) =>
+          `menu_button has-children ${isActive ? 'menu_selected' : ''} ${
+            showOptions ? 'menu_open' : ''
+          }`
+        }
         onClick={toggleOptions}>
         Messaging
+        <span className='chevron'></span>
       </NavLink>
       {showOptions && (
         <div className='additional-options'>
