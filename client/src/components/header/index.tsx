@@ -21,8 +21,9 @@ const Header = () => {
       </div>
       <div className='right'>
         <input
+          className='search-bar'
           id='searchBar'
-          placeholder='Search ...'
+          placeholder='Search questions...'
           type='text'
           value={val}
           onChange={handleInputChange}

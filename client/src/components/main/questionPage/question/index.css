@@ -50,6 +50,10 @@
   color: #bbbbbb;
 }
 
+.q .right_padding {
+  padding: 2% 2% 2% 2%;
+}
+
 .question .collections-btn {
   background-color: #7c4994;
   font-weight: bold;
@@ -67,8 +71,4 @@
 
 .question .collections-btn:hover {
   background-color: #542769;
-}
-
-.question .right_padding {
-  padding: 2% 2% 2% 2%;
 }

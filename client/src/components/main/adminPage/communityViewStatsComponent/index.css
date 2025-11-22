@@ -43,8 +43,9 @@
   border-radius: 10px;
 }
 
-.form_communitySelect {
+.form_community_select {
   width: 100%;
+  margin: 10px;
   max-width: 300px;
   padding: 0.5rem 0.75rem;
   font-size: 1rem;
@@ -55,4 +56,26 @@
   appearance: none;
   cursor: pointer;
   transition: border-color 0.2s ease;
+}
+
+.select-wrapper {
+  position: relative;
+  width: fit-content;
+}
+
+.select-wrapper .form_community_select {
+  width: 300px;
+  padding-right: 2.5rem; /* space for arrow */
+  appearance: none;
+}
+
+.select-wrapper::after {
+  content: '▼';
+  font-size: 0.8rem;
+  color: #555;
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none; /* don't block clicking */
 }

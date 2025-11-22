@@ -39,9 +39,14 @@ const AuthZeroLogin = () => {
     Below, it says 'To get started, login with Auth0 below'.
     A gray 'Log In' button beneath can be pressed to log in with a third-party."
       className='container'>
-      <h2>Welcome to FakeStackOverflow!</h2>
-      <h3>To get started, log in with Auth0 below</h3>
-      <button onClick={() => loginWithRedirect()}>Log In</button>
+      <h2>Welcome to SegFault!</h2>
+      <button className='login-button' onClick={() => loginWithRedirect()}>
+        Log In
+      </button>
+      <h4>
+        Log in powered by Auth0. By logging in, you agree to our{' '}
+        <Link to='/tos'>Terms of Service</Link>
+      </h4>
       <Link to='/oldlogin' className='old-login-link'>
         <h4>Or use this old login link rn for testing </h4>
       </Link>

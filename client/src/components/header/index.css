@@ -37,6 +37,10 @@
   transition: background-color 0.3s;
 }
 
+.logout-button:hover {
+  background-color: #542769;
+}
+
 .view-profile-button {
   background-color: #7c4994;
   color: white;
@@ -54,4 +58,12 @@
 
 .view-profile-button:active {
   background-color: #542769;
+}
+
+.search-bar {
+  background-color: #fff;
+  border: none;
+  font-size: 16px;
+  padding: 10px 15px;
+  border-radius: 5px;
 }

@@ -93,6 +93,10 @@
   background-color: #eaeaea;
 }
 
+.title {
+  margin: 20px;
+  font-size: 24px;
+}
 /* Create panel styles */
 .create-panel {
   margin-bottom: 16px;
