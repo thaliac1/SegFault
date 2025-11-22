@@ -239,6 +239,21 @@ const getAIRecommendation = async (qid: string): Promise<{ recommendation: strin
   return res.data;
 };
 
+/**
+ * Function to get questions asked by user.
+ *
+ * @param username - User to get questions asked by.
+ * @returns Array of questions saked by user
+ * @throws Error if there is an issue fetching questions.
+ */
+const getQuestionsAskedByUser = async (username: string): Promise<PopulatedDatabaseQuestion[]> => {
+  const res = await api.get(`${QUESTION_API_URL}/getQuestionsAskedBy?username=${username}`);
+  if (res.status !== 200) {
+    throw new Error('Error when fetching most viewed questions');
+  }
+  return res.data;
+};
+
 export {
   getQuestionsByFilter,
   getQuestionById,
@@ -255,4 +270,5 @@ export {
   getMostViewedQuestions,
   getCommunityQuestionViewStats,
   getAIRecommendation,
+  getQuestionsAskedByUser,
 };

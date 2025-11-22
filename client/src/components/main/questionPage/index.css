@@ -1,3 +1,7 @@
 .question_list:last-child {
   border-bottom: #000000 1px dashed;
 }
+
+.ai-response {
+  padding: 2%;
+}

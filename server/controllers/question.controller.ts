@@ -10,6 +10,7 @@ import {
   PopulatedDatabaseQuestion,
   CommunityQuestionsRequest,
   QuestionTagMetricsRequest,
+  AskedByRequest,
 } from '../types/types';
 import {
   addVoteToQuestion,
@@ -552,6 +553,32 @@ const questionController = (socket: FakeSOSocket) => {
     }
   };
 
+  /**
+   * Gets questions asked by user.
+   *
+   * @param req - The request object containing username.
+   * @param res - The response object.
+   *
+   * @returns A Promise that resolves to void.
+   */
+  const getQuestionsAskedByUser = async (req: AskedByRequest, res: Response): Promise<void> => {
+    const { username } = req.query;
+
+    if (!username) {
+      res.status(400).send('Invalid request');
+      return;
+    }
+
+    try {
+      const qlist: PopulatedDatabaseQuestion[] = await getQuestionsByOrder('newest');
+
+      const result = await filterQuestionsByAskedBy(qlist, username);
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).send(`Error getting questions asked by user ${(error as Error).message}`);
+    }
+  };
+
   // add appropriate HTTP verbs and their endpoints to the router
   router.get('/getQuestion', getQuestionsByFilter);
   router.get('/getQuestionById/:qid', getQuestionById);
@@ -570,6 +597,7 @@ const questionController = (socket: FakeSOSocket) => {
   router.get('/getNumQuestions', getNumQuestionsRoute);
   router.get('/getMostViewed', getMostViewedRoute);
   router.post('/getAIRecommendation', getAIRecommendationRoute);
+  router.get('/getQuestionsAskedBy', getQuestionsAskedByUser);
 
   return router;
 };

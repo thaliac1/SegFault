@@ -161,3 +161,13 @@ export interface QuestionTagMetricsRequest extends Request {
     days: number;
   };
 }
+
+/**
+ * Interface for the request body when getting questions aske by a user.
+ * - `username`: The user to fetch the questions created by.
+ */
+export interface AskedByRequest extends Request {
+  query: {
+    username: string;
+  };
+}

@@ -9,7 +9,7 @@ import useQuestionPage from '../../../hooks/useQuestionPage';
  * It includes a header with order buttons and a button to ask a new question.
  */
 const QuestionPage = () => {
-  const { titleText, qlist, setQuestionOrder } = useQuestionPage();
+  const { titleText, qlist, setQuestionOrder, aiResponse } = useQuestionPage();
 
   return (
     <>
@@ -18,6 +18,11 @@ const QuestionPage = () => {
         qcnt={qlist.length}
         setQuestionOrder={setQuestionOrder}
       />
+      {aiResponse != '' ? (
+        <p className='ai-response'>{aiResponse}</p>
+      ) : (
+        <p className='ai-response'>Generating Recommendations...</p>
+      )}
       <div id='question_list' className='question_list'>
         {qlist
           .filter(q => !q.isHidden)
