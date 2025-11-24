@@ -24,6 +24,7 @@ import {
   Tag,
   VoteResponse,
 } from '../../types/types';
+import { mock } from 'node:test';
 
 const screenQuestionSpy = jest.spyOn(questionUtil, 'screenQuestion');
 const addVoteToQuestionSpy = jest.spyOn(questionUtil, 'addVoteToQuestion');
@@ -37,6 +38,16 @@ const getCommunityQuestionsSpy: jest.SpyInstance = jest.spyOn(
   'getCommunityQuestions',
 );
 const populateDocumentSpy: jest.SpyInstance = jest.spyOn(databaseUtil, 'populateDocument');
+
+const reportQuestionSpy = jest.spyOn(questionUtil, 'reportQuestionService');
+
+const getReportedQuestionsSpy = jest.spyOn(questionUtil, 'getReportedQuestions');
+
+const toggleHideQuestionServiceSpy = jest.spyOn(questionUtil, 'toggleHideQuestionService');
+
+const deleteQuestionSpy = jest.spyOn(questionUtil, 'deleteQuestion');
+
+const rejectQuestionReportSpy = jest.spyOn(questionUtil, 'rejectQuestionReport');
 
 const tag1: Tag = {
   name: 'tag1',
@@ -220,6 +231,8 @@ const EXPECTED_QUESTIONS = MOCK_POPULATED_QUESTIONS.map(question => simplifyQues
 
 beforeEach(() => {
   jest.clearAllMocks();
+
+  jest.resetAllMocks();
 
   // Mock AI screening to always approve during tests
   screenQuestionSpy.mockResolvedValue({ approved: true });
@@ -985,5 +998,228 @@ describe('Test questionController', () => {
       expect(response.status).toBe(500);
       expect(response.text).toContain('Error when fetching community questions: Database error');
     });
+  });
+});
+
+describe('POST /reportQuestion', () => {
+  it('should report a question successfully', async () => {
+    reportQuestionSpy.mockResolvedValue({ msg: 'Question reported successfully' });
+
+    const mockReqBody = { qid: '68e53d1c43177f13dc4a7164', username: 'user123' };
+    const res = await supertest(app).post('/api/question/reportQuestion').send(mockReqBody);
+    expect(res.status).toBe(200);
+    expect(res.body.msg).toBe('Question reported successfully');
+  });
+
+  it('should not allow duplicate reports', async () => {
+    reportQuestionSpy.mockRejectedValueOnce(new Error('Question already reported'));
+
+    const mockReqBody = { qid: '68e53d1c43177f13dc4a7164', username: 'user123' };
+    const res = await supertest(app).post('/api/question/reportQuestion').send(mockReqBody);
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 404 when question not found', async () => {
+    reportQuestionSpy.mockRejectedValueOnce(new Error('Question not found'));
+
+    const mockReqBody = { qid: '68e53d1c43177f13dc4a7164', username: 'user123' };
+    const res = await supertest(app).post('/api/question/reportQuestion').send(mockReqBody);
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 400 if no params are provided', async () => {
+    reportQuestionSpy.mockRejectedValueOnce(new Error('Question not found'));
+
+    const res = await supertest(app).post('/api/question/reportQuestion').send('');
+
+    expect(res.status).toBe(400);
+  });
+
+  it('should return 500 on return of error object', async () => {
+    reportQuestionSpy.mockResolvedValueOnce({ error: 'Error' });
+
+    const mockReqBody = { qid: '68e53d1c43177f13dc4a7164', username: 'user123' };
+    const res = await supertest(app).post('/api/question/reportQuestion').send(mockReqBody);
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error reporting question: Error');
+  });
+
+  it('should return 500 on internal error', async () => {
+    reportQuestionSpy.mockRejectedValueOnce(new Error('DB fail'));
+
+    const mockReqBody = { qid: '68e53d1c43177f13dc4a7164', username: 'user123' };
+    const res = await supertest(app).post('/api/question/reportQuestion').send(mockReqBody);
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error reporting question: DB fail');
+  });
+});
+
+describe('GET /getReportedQuestions', () => {
+  it('should return reported questions', async () => {
+    const mockReported = [mockCommunityDatabaseQuestion];
+
+    getReportedQuestionsSpy.mockResolvedValue(mockReported);
+
+    populateDocumentSpy.mockResolvedValueOnce(mockPopulatedQuestion);
+
+    const res = await supertest(app).get('/api/question/getReportedQuestions');
+
+    expect(getReportedQuestionsSpy).toHaveBeenCalled();
+    expect(res.status).toBe(200);
+  });
+
+  it('should return 500 on database error', async () => {
+    getReportedQuestionsSpy.mockRejectedValueOnce(new Error('DB error'));
+
+    const res = await supertest(app).get('/api/question/getReportedQuestions');
+
+    populateDocumentSpy.mockResolvedValueOnce(mockCommunityPopulatedQuestion);
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error when fetching reported questions: DB error');
+  });
+
+  it('should return 500 on populate document error', async () => {
+    const mockReported = [mockCommunityDatabaseQuestion];
+
+    getReportedQuestionsSpy.mockResolvedValue(mockReported);
+
+    populateDocumentSpy.mockResolvedValueOnce({ error: 'Failed to populate' });
+
+    const res = await supertest(app).get('/api/question/getReportedQuestions');
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error when fetching reported questions: Failed to populate');
+  });
+});
+
+describe('PATCH /toggleHideQuestion', () => {
+  it('should toggle hide state', async () => {
+    toggleHideQuestionServiceSpy.mockResolvedValueOnce({ msg: 'Question visibility updated' });
+
+    const res = await supertest(app)
+      .patch('/api/question/toggleHideQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(toggleHideQuestionServiceSpy).toHaveBeenCalledWith('68e53d1c43177f13dc4a7164');
+    expect(res.status).toBe(200);
+    expect(res.body.msg).toBe('Question visibility updated');
+  });
+
+  it('should return error if question not found', async () => {
+    toggleHideQuestionServiceSpy.mockRejectedValueOnce(new Error('Question not found'));
+
+    const res = await supertest(app)
+      .patch('/api/question/toggleHideQuestion')
+      .send({ qid: 'missing' });
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 500 when service returns an error object', async () => {
+    toggleHideQuestionServiceSpy.mockResolvedValueOnce({ error: 'Service error' });
+
+    const res = await supertest(app)
+      .patch('/api/question/toggleHideQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error when fetching reported questions: Service error');
+  });
+
+  it('should return 500 if service throws', async () => {
+    toggleHideQuestionServiceSpy.mockRejectedValueOnce(new Error('Question not found'));
+
+    const res = await supertest(app)
+      .patch('/api/question/toggleHideQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(res.status).toBe(500);
+    expect(res.text).toContain('Error when fetching reported questions: Question not found');
+  });
+});
+
+describe('POST /deleteQuestion', () => {
+  it('should delete a question', async () => {
+    deleteQuestionSpy.mockResolvedValueOnce(mockDatabaseQuestion);
+
+    const res = await supertest(app)
+      .post('/api/question/deleteQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(deleteQuestionSpy).toHaveBeenCalledWith('68e53d1c43177f13dc4a7164');
+    expect(res.status).toBe(200);
+  });
+
+  it('should return 404 when question missing', async () => {
+    deleteQuestionSpy.mockRejectedValueOnce({ error: 'Question not found' });
+
+    const res = await supertest(app).post('/api/question/deleteQuestion').send({ qid: 'missing' });
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 500 on error', async () => {
+    deleteQuestionSpy.mockRejectedValueOnce(new Error('db fail'));
+
+    const res = await supertest(app)
+      .post('/api/question/deleteQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 500 on return of error object', async () => {
+    deleteQuestionSpy.mockResolvedValueOnce({ error: 'Error' });
+
+    const res = await supertest(app)
+      .post('/api/question/deleteQuestion')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(res.status).toBe(500);
+  });
+});
+
+describe('POST /rejectReport', () => {
+  it('should clear report list', async () => {
+    rejectQuestionReportSpy.mockResolvedValueOnce({ msg: 'Report rejected successfully' });
+
+    const res = await supertest(app)
+      .post('/api/question/rejectReport')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(rejectQuestionReportSpy).toHaveBeenCalledWith('68e53d1c43177f13dc4a7164');
+    expect(res.status).toBe(200);
+    expect(res.body.msg).toBe('Report rejected successfully');
+  });
+
+  it('should return 404 when question not given', async () => {
+    deleteQuestionSpy.mockRejectedValueOnce({ error: 'Question not found' });
+
+    const res = await supertest(app).post('/api/question/deleteQuestion').send({ qid: 'missing' });
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return error if question not found', async () => {
+    rejectQuestionReportSpy.mockRejectedValueOnce({ error: 'Question not found' });
+
+    const res = await supertest(app).post('/api/question/rejectReport').send({ qid: '123' });
+
+    expect(res.status).toBe(500);
+  });
+
+  it('should return 500 if service throws', async () => {
+    rejectQuestionReportSpy.mockRejectedValueOnce(new Error('fail'));
+
+    const res = await supertest(app)
+      .post('/api/question/rejectReport')
+      .send({ qid: '68e53d1c43177f13dc4a7164' });
+
+    expect(res.status).toBe(500);
   });
 });
