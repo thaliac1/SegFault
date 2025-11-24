@@ -42,7 +42,7 @@ const useGetCommunityViews = () => {
     setNonMemberViews(selectedCommunity.nonMemberViews);
 
     // Get AI to create a summary of the data
-    const prompt = `Create a brief 1-sentence summary based on the following data for a community. Keep it under 30 words. Name: ${selectedCommunity.communityName}. Total Questions: ${selectedCommunity.totalQuestions}. Member Views: ${selectedCommunity.memberViews}. Non-Member Views: ${selectedCommunity.nonMemberViews}`;
+    const prompt = `Create a brief 1-sentence recommendation to improve user activity based on the following data for a community. Keep it under 30 words. Name: ${selectedCommunity.communityName}. Total Questions: ${selectedCommunity.totalQuestions}. Member Views: ${selectedCommunity.memberViews}. Non-Member Views: ${selectedCommunity.nonMemberViews}`;
     const resp: AIAnswerResponse = await queryAI(prompt);
 
     if ('error' in resp) {
