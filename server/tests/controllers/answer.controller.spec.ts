@@ -8,6 +8,7 @@ import * as databaseUtil from '../../utils/database.util';
 const saveAnswerSpy = jest.spyOn(answerUtil, 'saveAnswer');
 const addAnswerToQuestionSpy = jest.spyOn(answerUtil, 'addAnswerToQuestion');
 const popDocSpy = jest.spyOn(databaseUtil, 'populateDocument');
+const getAnswerAggregateSpy = jest.spyOn(answerUtil, 'getAnswerAggregate');
 
 describe('POST /addAnswer', () => {
   it('should add a new answer to the question', async () => {
@@ -221,6 +222,26 @@ describe('POST /addAnswer', () => {
     popDocSpy.mockResolvedValueOnce({ error: 'Error when populating document' });
 
     const response = await supertest(app).post('/api/answer/addAnswer').send(mockReqBody);
+
+    expect(response.status).toBe(500);
+  });
+});
+
+describe('GET /getNumAnswers', () => {
+  it('Should return aggregate for answers created today', async () => {
+    const mockAnswerAggregate = 2;
+    getAnswerAggregateSpy.mockResolvedValueOnce(mockAnswerAggregate);
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(mockAnswerAggregate);
+  });
+
+  it('Should return error if `getAnswerAggregate` method throws an error', async () => {
+    getAnswerAggregateSpy.mockRejectedValueOnce(new Error('Error from getAnswerAggregate'));
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
 
     expect(response.status).toBe(500);
   });
