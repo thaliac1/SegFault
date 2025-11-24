@@ -2,7 +2,7 @@ import supertest from 'supertest';
 import mongoose from 'mongoose';
 import { app } from '../../app';
 import * as util from '../../services/user.service';
-import { SafeDatabaseUser, User } from '../../types/types';
+import { SafeDatabaseUser, User, DatabaseAggregateUser } from '../../types/types';
 
 const mockUser: User = {
   username: 'user1',
@@ -28,6 +28,7 @@ const updatedUserSpy = jest.spyOn(util, 'updateUser');
 const getUserByUsernameSpy = jest.spyOn(util, 'getUserByUsername');
 const getUsersListSpy = jest.spyOn(util, 'getUsersList');
 const deleteUserByUsernameSpy = jest.spyOn(util, 'deleteUserByUsername');
+const getAggregateUserSpy = jest.spyOn(util, 'getAggregateUser');
 
 describe('Test userController', () => {
   describe('POST /signup', () => {
@@ -437,5 +438,46 @@ describe('Test userController', () => {
         'Error when updating user biography: Error: Error updating user',
       );
     });
+  });
+
+  describe('GET /getNumUsers', () => {
+    it('should return number of users created and active for today', async () => {
+      const mockAggregateUser: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6ab'),
+        date: new Date('2025-11-23'),
+        newUsers: ['bob'],
+        activeUsers: ['bob', 'user1', 'user2'],
+      };
+
+      const mockAggregateUserJson = {
+        _id: '65e9b58910afe6e94fc6e6ab',
+        date: '2025-11-23T00:00:00.000Z',
+        newUsers: ['bob'],
+        activeUsers: ['bob', 'user1', 'user2'],
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockAggregateUser);
+
+      const response = await supertest(app).get('/api/user/getNumUsers');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(mockAggregateUserJson);
+    });
+  });
+
+  it('should return error if getAggregateUser returns an error', async () => {
+    getAggregateUserSpy.mockResolvedValueOnce({ error: 'Error getting aggregate user' });
+
+    const response = await supertest(app).get('/api/user/getNumUsers');
+
+    expect(response.status).toBe(500);
+  });
+
+  it('should return error if getAggregateUser throws an error', async () => {
+    getAggregateUserSpy.mockRejectedValueOnce(new Error('Error while calling aggregate user'));
+
+    const response = await supertest(app).get('/api/user/getNumUsers');
+
+    expect(response.status).toBe(500);
   });
 });
