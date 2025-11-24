@@ -31,7 +31,7 @@ const useGetMostViewedCollections = () => {
       }
 
       // Get AI to create a summary of the data
-      const prompt = `Create a brief 1-sentence summary based on the following data for the 20 most viewed colections. Keep it under 30 words. ${collectionStr}`;
+      const prompt = `Create a brief 1-sentence recommendation to improve user activity based on the following data for the 20 most viewed colections. Keep it under 30 words. ${collectionStr}`;
       const resp: AIAnswerResponse = await queryAI(prompt);
 
       if ('error' in resp) {

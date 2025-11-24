@@ -66,24 +66,23 @@ const useQuestionPage = () => {
 
         let allQuestionStr = '';
         for (const question of res) {
-          allQuestionStr += `Title: ${question.title}\n Text: ${question.text}\n Views: ${question.views}\n\n\n---`;
+          allQuestionStr += `Title: ${question.title}, `;
         }
 
         let questionsAskedByStr = '';
         for (const question of questionsAskedBy) {
-          questionsAskedByStr += `Title: ${question.title}\n Text: ${question.text}\n\n\n---`;
+          questionsAskedByStr += `Title: ${question.title}, `;
         }
 
         let collectionQuestionStr = '';
         for (const collection of collections) {
-          collectionQuestionStr += `Collection Name: ${collection.name}\n Collection Description: ${collection.description}\n\n\n---`;
           for (const question of collection.questions) {
-            collectionQuestionStr += `Title: ${question.title}\n Text: ${question.text}\n\n\n---`;
+            collectionQuestionStr += `Title: ${question.title}, `;
           }
         }
 
         // Get AI to create a summary of the data
-        const prompt = `This is the list of questions this user has asked: ${questionsAskedByStr}. This is the list of questions this user has saved: ${collectionQuestionStr}. Based on this information and the questions views, recommend 2-3 questions out of this list that the user would enjoy. These questions must be ones that the user did not ask and has not already saved to one of their collections: ${allQuestionStr}`;
+        const prompt = `This is the list of questions this user has asked: ${questionsAskedByStr}. \nThis is the list of questions this user has saved: ${collectionQuestionStr}. \nBased on this information, create a 1-sentence recommendation of questions from this list that the user would enjoy: ${allQuestionStr}`;
         const resp: AIAnswerResponse = await queryAI(prompt);
         if ('error' in resp) {
           setAiResponse(`Error occurred fetching AI summary. ${resp.error}`);
