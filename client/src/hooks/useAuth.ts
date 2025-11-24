@@ -102,11 +102,11 @@ const useAuth = (authType: 'login' | 'signup') => {
 
     try {
       if (authType === 'signup') {
-        if (agreedToTerms) {
-          user = await createUser({ username, password });
-        } else {
-          throw new Error('You must agree to the Terms of Service');
-        }
+        // if (agreedToTerms) {
+        user = await createUser({ username, password });
+        // } else {
+        //   throw new Error('You must agree to the Terms of Service');
+        // }
       } else if (authType === 'login') {
         user = await loginUser({ username, password });
       } else {

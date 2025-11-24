@@ -65,7 +65,7 @@ const Signup = () => {
           Submit
         </button>
         {/* <TermsOfServiceComponent
-          checked={agreedToTerms}
+          checked={True}
           onClickFunction={toggleUserTermsOfService}
         /> */}
       </form>
