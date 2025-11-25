@@ -34,6 +34,13 @@ import {
   getQuestionViewCountById,
   screenQuestion,
   getAIRecommendationForQuestion,
+  filterQuestionsByTag,
+  filterQuestionsByAge,
+  reportQuestionService,
+  getReportedQuestions,
+  toggleHideQuestionService,
+  deleteQuestion,
+  rejectQuestionReport,
 } from '../../services/question.service';
 import { DatabaseQuestion, PopulatedDatabaseQuestion } from '../../types/types';
 import {
@@ -85,6 +92,20 @@ describe('Question model', () => {
       expect(result.length).toEqual(2);
       expect(result[0]._id.toString()).toEqual('65e9b58910afe6e94fc6e6dc');
       expect(result[1]._id.toString()).toEqual('65e9b5a995b6c7045a30d823');
+    });
+
+    test('filter question by tag explicitly', () => {
+      const result = filterQuestionsByTag(POPULATED_QUESTIONS, 'android');
+
+      expect(result.length).toEqual(1);
+      expect(result[0]._id.toString()).toEqual('65e9b58910afe6e94fc6e6dc');
+    });
+
+    test('filter question by age', () => {
+      const result = filterQuestionsByAge(POPULATED_QUESTIONS, 365 * 4);
+
+      expect(result.length).toEqual(4);
+      expect(result[0]._id.toString()).toEqual('65e9b58910afe6e94fc6e6dc');
     });
 
     test('filter question by one user', () => {
@@ -825,16 +846,6 @@ describe('Question model', () => {
       // Verify getQuestionsByOrder was called (which is what getMostViewedQuestions uses)
       expect(QuestionModel.find).toHaveBeenCalled();
     });
-
-    test('should return empty array if error occurs', async () => {
-      jest.spyOn(QuestionModel, 'find').mockImplementation(() => {
-        throw new Error('Database error');
-      });
-
-      const result = await getMostViewedQuestions(10);
-
-      expect(result).toEqual([]);
-    });
   });
 
   describe('getQuestionViewCountById', () => {
@@ -921,6 +932,165 @@ describe('Question model', () => {
       const result = await screenQuestion('Question', 'Content');
 
       expect(result).toHaveProperty('error');
+    });
+  });
+
+  describe('reportQuestionService', () => {
+    test('should initialize and not crash when reportedBy is missing', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Controversial Question',
+        text: 'Some content',
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await reportQuestionService('65e9b5a995b6c7045a30d823', 'asdf');
+
+      expect((result as { msg: string }).msg).toEqual('Question reported successfully');
+    });
+
+    test('should return error when question no found', async () => {
+      const mockQuestion = null;
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await reportQuestionService('65e9b5a995b6c7045a30d82a', 'asdf');
+
+      expect((result as { error: string }).error).toEqual('Question not found');
+    });
+
+    test('should catch error when db query fails', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockImplementation(() => {
+        throw new Error('DB query failed');
+      });
+
+      const result = await reportQuestionService('65e9b5a995b6c7045a30d82a', 'asdf');
+
+      expect((result as { error: string }).error).toEqual('DB query failed');
+    });
+  });
+
+  describe('getReportedQuestions', () => {
+    test('should return all reported questions', async () => {
+      const mockQuestions: DatabaseQuestion[] = [];
+
+      jest.spyOn(QuestionModel, 'find').mockResolvedValue(mockQuestions);
+
+      const result = await getReportedQuestions();
+
+      expect(result).toEqual([]);
+    });
+
+    test('should return empty db query fails', async () => {
+      jest.spyOn(QuestionModel, 'find').mockImplementation(() => {
+        throw new Error('DB query failed');
+      });
+
+      const result = await getReportedQuestions();
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('toggleHideQuestionService', () => {
+    test('should initialize isHidden', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Controversial Question',
+        text: 'Some content',
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await toggleHideQuestionService('65e9b5a995b6c7045a30d823');
+
+      expect((result as { msg: string }).msg).toEqual('Question visibility toggled successfully');
+    });
+
+    test('should return error when question not found', async () => {
+      const mockQuestion = null;
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await toggleHideQuestionService('65e9b5a995b6c7045a30d823');
+
+      expect((result as { error: string }).error).toEqual('Question not found');
+    });
+
+    test('should catch error if db query fails', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockImplementation(() => {
+        throw new Error('DB query failed');
+      });
+
+      const result = await toggleHideQuestionService('65e9b5a995b6c7045a30d823');
+
+      expect((result as { error: string }).error).toEqual('DB query failed');
+    });
+  });
+
+  describe('deleteQuestion', () => {
+    test('should delete question', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Controversial Question',
+        text: 'Some content',
+      };
+
+      jest.spyOn(QuestionModel, 'findOneAndDelete').mockResolvedValue(mockQuestion as any);
+
+      const result = await deleteQuestion('65e9b5a995b6c7045a30d823');
+
+      expect((result as DatabaseQuestion).title).toEqual('Controversial Question');
+    });
+
+    test('should throw error when question cant be found', async () => {
+      const mockQuestion = null;
+
+      jest.spyOn(QuestionModel, 'findOneAndDelete').mockResolvedValue(mockQuestion as any);
+
+      await expect(deleteQuestion('65e9b5a995b6c7045a30d82e')).rejects.toThrow(
+        'Failed to delete question',
+      );
+    });
+  });
+
+  describe('rejectQuestionReport', () => {
+    test('should reject when valid question is found', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Controversial Question',
+        text: 'Some content',
+        save: jest.fn().mockResolvedValue(true),
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await rejectQuestionReport('65e9b5a995b6c7045a30d823');
+
+      expect((result as { msg: string }).msg).toEqual('Report rejected successfully');
+    });
+
+    test('should return error when question not found', async () => {
+      const mockQuestion = null;
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await rejectQuestionReport('65e9b5a995b6c7045a30d823');
+
+      expect((result as { error: string }).error).toEqual('Question not found');
+    });
+
+    test('should catch error if db query fails', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockImplementation(() => {
+        throw new Error('DB query failed');
+      });
+
+      const result = await rejectQuestionReport('65e9b5a995b6c7045a30d823');
+
+      expect((result as { error: string }).error).toEqual('DB query failed');
     });
   });
 

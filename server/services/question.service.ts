@@ -407,7 +407,7 @@ export const toggleHideQuestionService = async (
  */
 export const deleteQuestion = async (qid: string): Promise<QuestionResponse> => {
   try {
-    // Delete if the question exsts
+    // Delete if the question exists
     const deletedQuestion = await QuestionModel.findOneAndDelete({
       _id: qid,
     });
@@ -560,15 +560,11 @@ export const getQuestionAggregate = async (): Promise<number | { error: string }
 export const getMostViewedQuestions = async (
   limit: number = 20,
 ): Promise<PopulatedDatabaseQuestion[]> => {
-  try {
-    // Get all questions sorted by most viewed
-    const allQuestions = await getQuestionsByOrder('mostViewed');
+  // Get all questions sorted by most viewed
+  const allQuestions = await getQuestionsByOrder('mostViewed');
 
-    // Return top N
-    return allQuestions.slice(0, limit);
-  } catch (error) {
-    return [];
-  }
+  // Return top N
+  return allQuestions.slice(0, limit);
 };
 
 /**
