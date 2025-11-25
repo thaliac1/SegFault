@@ -53,6 +53,12 @@ const ProfileSettings: React.FC = () => {
             <h4>General Information</h4>
             <p>
               <strong>Username:</strong> {userData.username}
+              {userData.role && (
+                <>
+                  <br></br>
+                  <strong>Role:</strong> {userData.role}
+                </>
+              )}
             </p>
 
             {/* ---- Biography Section ---- */}

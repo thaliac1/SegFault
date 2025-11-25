@@ -16,12 +16,19 @@ export interface UserCredentials {
  * - `username`: The unique username of the user.
  * - `password`: The user's password.
  * - `dateJoined`: The date when the user registered.
+ * - `role`: The user's role they belong to (optional, defaults to 'user').
  * - `biography`: A short description or bio of the user (optional).
  */
 export interface User extends UserCredentials {
   dateJoined: Date;
+  role?: UserRole;
   biography?: string;
 }
+
+/**
+ * Represents a user role, used for Role-Based Access Control (RBAC).
+ */
+export type UserRole = 'admin' | 'user' | 'moderator';
 
 /**
  * Represents a user document in the database.

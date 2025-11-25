@@ -18,8 +18,8 @@ const AdminPage = () => {
   const { user } = useUserContext();
   const { aiResponse } = useAdminPage();
 
-  // Temporary hack: only allow 'admin' user
-  if (user.username !== 'admin') {
+  // only allow access to users with the ADMIN role
+  if (user.role !== 'admin') {
     return (
       <div className='admin-page'>
         <h1>Access Denied</h1>
