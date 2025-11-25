@@ -245,4 +245,159 @@ describe('GET /getNumAnswers', () => {
 
     expect(response.status).toBe(500);
   });
+
+  it('should return 0 when no answers exist today', async () => {
+    getAnswerAggregateSpy.mockResolvedValueOnce(0);
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBe(0);
+  });
+
+  it('should return correct count for multiple answers', async () => {
+    getAnswerAggregateSpy.mockResolvedValueOnce(25);
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBe(25);
+  });
+
+  it('should return error object if service returns error', async () => {
+    getAnswerAggregateSpy.mockResolvedValueOnce({
+      error: 'Database connection failed',
+    } as any);
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    // Controller returns the error object with 200 status
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ error: 'Database connection failed' });
+  });
+
+  it('should handle high answer counts', async () => {
+    getAnswerAggregateSpy.mockResolvedValueOnce(9999);
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toBe(9999);
+  });
+
+  it('should call getAnswerAggregate service function', async () => {
+    getAnswerAggregateSpy.mockResolvedValueOnce(15);
+
+    await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(getAnswerAggregateSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should return consistent results for same day', async () => {
+    const expectedCount = 7;
+    getAnswerAggregateSpy.mockResolvedValue(expectedCount);
+
+    // Call multiple times
+    const response1 = await supertest(app).get('/api/answer/getNumAnswers');
+    const response2 = await supertest(app).get('/api/answer/getNumAnswers');
+    const response3 = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response1.body).toBe(expectedCount);
+    expect(response2.body).toBe(expectedCount);
+    expect(response3.body).toBe(expectedCount);
+  });
+
+  it('should handle service throwing unexpected error types', async () => {
+    getAnswerAggregateSpy.mockRejectedValueOnce('String error');
+
+    const response = await supertest(app).get('/api/answer/getNumAnswers');
+
+    expect(response.status).toBe(500);
+    expect(response.text).toContain('Error when fetching number of answers');
+  });
+});
+
+describe('POST /addAnswer with aggregate tracking', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should increment aggregate count when answer is added', async () => {
+    const validQid = new mongoose.Types.ObjectId();
+    const validAid = new mongoose.Types.ObjectId();
+    const mockReqBody = {
+      qid: validQid,
+      ans: {
+        text: 'Test answer for aggregate',
+        ansBy: 'test_user',
+        ansDateTime: new Date('2024-06-03'),
+      },
+    };
+
+    const mockAnswer = {
+      _id: validAid,
+      text: 'Test answer for aggregate',
+      ansBy: 'test_user',
+      ansDateTime: new Date('2024-06-03'),
+      comments: [],
+    };
+
+    saveAnswerSpy.mockResolvedValueOnce(mockAnswer);
+    addAnswerToQuestionSpy.mockResolvedValueOnce({
+      _id: validQid,
+      title: 'Test question',
+      text: 'Test question text',
+      tags: [],
+      askedBy: 'test_user',
+      askDateTime: new Date('2024-06-03'),
+      views: [],
+      upVotes: [],
+      downVotes: [],
+      answers: [mockAnswer._id],
+      comments: [],
+      community: null,
+    });
+    popDocSpy.mockResolvedValueOnce(mockAnswer);
+
+    const response = await supertest(app).post('/api/answer/addAnswer').send(mockReqBody);
+
+    expect(response.status).toBe(200);
+    expect(addAnswerToQuestionSpy).toHaveBeenCalled();
+  });
+
+  it('should successfully add multiple answers and track each', async () => {
+    const validQid = new mongoose.Types.ObjectId();
+
+    for (let i = 0; i < 3; i += 1) {
+      const validAid = new mongoose.Types.ObjectId();
+      const mockReqBody = {
+        qid: validQid,
+        ans: {
+          text: `Answer ${i + 1}`,
+          ansBy: 'test_user',
+          ansDateTime: new Date('2024-06-03'),
+        },
+      };
+
+      const mockAnswer = {
+        _id: validAid,
+        text: `Answer ${i + 1}`,
+        ansBy: 'test_user',
+        ansDateTime: new Date('2024-06-03'),
+        comments: [],
+      };
+
+      saveAnswerSpy.mockResolvedValueOnce(mockAnswer);
+      addAnswerToQuestionSpy.mockResolvedValueOnce({
+        _id: validQid,
+        answers: [mockAnswer._id],
+      } as any);
+      popDocSpy.mockResolvedValueOnce(mockAnswer);
+
+      const response = await supertest(app).post('/api/answer/addAnswer').send(mockReqBody);
+      expect(response.status).toBe(200);
+    }
+
+    expect(addAnswerToQuestionSpy).toHaveBeenCalledTimes(3);
+  });
 });

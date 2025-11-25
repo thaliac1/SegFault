@@ -1,10 +1,19 @@
 jest.mock('../../utils/openaiClient', () => ({
   __esModule: true,
   default: {
-    responses: {
-      create: jest.fn(),
+    chat: {
+      completions: {
+        create: jest.fn().mockResolvedValue({
+          choices: [{ message: { content: 'APPROVED' } }],
+        }),
+      },
     },
   },
+}));
+
+jest.mock('../../services/ai.service', () => ({
+  __esModule: true,
+  default: jest.fn().mockResolvedValue({ response: 'APPROVED' }),
 }));
 
 import 'dotenv/config';
@@ -984,6 +993,457 @@ describe('Test questionController', () => {
 
       expect(response.status).toBe(500);
       expect(response.text).toContain('Error when fetching community questions: Database error');
+    });
+  });
+
+  describe('GET /getCommunityQuestionViewStats', () => {
+    it('should return community view statistics', async () => {
+      const mockStats = [
+        {
+          communityId: '65e9b58910afe6e94fc6e6f1',
+          communityName: 'JavaScript Community',
+          totalQuestions: 5,
+          memberViews: 25,
+          nonMemberViews: 10,
+        },
+        {
+          communityId: '65e9b58910afe6e94fc6e6f2',
+          communityName: 'Python Community',
+          totalQuestions: 3,
+          memberViews: 15,
+          nonMemberViews: 8,
+        },
+      ];
+
+      jest.spyOn(questionUtil, 'getCommunityQuestionViewStats').mockResolvedValue(mockStats as any);
+
+      const response = await supertest(app).get('/api/question/getCommunityQuestionViewStats');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(mockStats);
+    });
+
+    it('should return empty array when no community questions exist', async () => {
+      jest.spyOn(questionUtil, 'getCommunityQuestionViewStats').mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/question/getCommunityQuestionViewStats');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+    });
+
+    it('should return 500 if service throws error', async () => {
+      jest
+        .spyOn(questionUtil, 'getCommunityQuestionViewStats')
+        .mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).get('/api/question/getCommunityQuestionViewStats');
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error when fetching community view stats');
+    });
+  });
+
+  describe('GET /getNumQuestions', () => {
+    it("should return today's question count", async () => {
+      jest.spyOn(questionUtil, 'getQuestionAggregate').mockResolvedValue(15);
+
+      const response = await supertest(app).get('/api/question/getNumQuestions');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toBe(15);
+    });
+
+    it('should return 0 when no questions today', async () => {
+      jest.spyOn(questionUtil, 'getQuestionAggregate').mockResolvedValue(0);
+
+      const response = await supertest(app).get('/api/question/getNumQuestions');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toBe(0);
+    });
+
+    it('should return error object if service returns error', async () => {
+      // The controller doesn't check for error property, just returns it
+      jest.spyOn(questionUtil, 'getQuestionAggregate').mockResolvedValue({
+        error: 'Database error',
+      } as any);
+
+      const response = await supertest(app).get('/api/question/getNumQuestions');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ error: 'Database error' });
+    });
+
+    it('should return 500 if service throws error', async () => {
+      jest
+        .spyOn(questionUtil, 'getQuestionAggregate')
+        .mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).get('/api/question/getNumQuestions');
+
+      expect(response.status).toBe(500);
+    });
+  });
+
+  describe('GET /getMostViewed', () => {
+    it('should return most viewed questions with default limit', async () => {
+      const mockQuestions = [
+        {
+          ...MOCK_POPULATED_QUESTIONS[0],
+          views: ['user1', 'user2', 'user3', 'user4'],
+        },
+        {
+          ...MOCK_POPULATED_QUESTIONS[1],
+          views: ['user1', 'user2', 'user3'],
+        },
+      ];
+
+      jest.spyOn(questionUtil, 'getMostViewedQuestions').mockResolvedValue(mockQuestions as any);
+
+      const response = await supertest(app).get('/api/question/getMostViewed');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(2);
+      expect(questionUtil.getMostViewedQuestions).toHaveBeenCalledWith(20);
+    });
+
+    it('should accept custom limit parameter', async () => {
+      const mockQuestions = [MOCK_POPULATED_QUESTIONS[0]];
+
+      jest.spyOn(questionUtil, 'getMostViewedQuestions').mockResolvedValue(mockQuestions as any);
+
+      const response = await supertest(app).get('/api/question/getMostViewed?limit=5');
+
+      expect(response.status).toBe(200);
+      expect(questionUtil.getMostViewedQuestions).toHaveBeenCalledWith(5);
+    });
+
+    it('should handle invalid limit parameter', async () => {
+      jest.spyOn(questionUtil, 'getMostViewedQuestions').mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/question/getMostViewed?limit=abc');
+
+      expect(response.status).toBe(200);
+      // Invalid limit should default to 20
+      expect(questionUtil.getMostViewedQuestions).toHaveBeenCalledWith(20);
+    });
+
+    it('should return 500 if service throws error', async () => {
+      jest
+        .spyOn(questionUtil, 'getMostViewedQuestions')
+        .mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).get('/api/question/getMostViewed');
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error fetching most viewed questions');
+    });
+  });
+
+  describe('GET /getQuestionViewCountById/:qid', () => {
+    it('should return view count for a question', async () => {
+      const mockReqParams = { qid: '65e9b5a995b6c7045a30d823' };
+
+      jest.spyOn(questionUtil, 'getQuestionViewCountById').mockResolvedValue(7);
+
+      const response = await supertest(app).get(
+        `/api/question/getQuestionViewCountById/${mockReqParams.qid}`,
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ count: 7 });
+    });
+
+    it('should return 0 for question with no views', async () => {
+      const mockReqParams = { qid: '65e9b5a995b6c7045a30d823' };
+
+      jest.spyOn(questionUtil, 'getQuestionViewCountById').mockResolvedValue(0);
+
+      const response = await supertest(app).get(
+        `/api/question/getQuestionViewCountById/${mockReqParams.qid}`,
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ count: 0 });
+    });
+
+    it('should return 500 if service returns error', async () => {
+      const mockReqParams = { qid: '65e9b5a995b6c7045a30d823' };
+
+      jest.spyOn(questionUtil, 'getQuestionViewCountById').mockResolvedValue({
+        error: 'Question not found',
+      } as any);
+
+      const response = await supertest(app).get(
+        `/api/question/getQuestionViewCountById/${mockReqParams.qid}`,
+      );
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error when getting question view count by id');
+    });
+
+    it('should return 500 for invalid question ID format', async () => {
+      // The controller doesn't validate ID format, so it tries to process
+      // and the service likely fails, resulting in 500
+      jest.spyOn(questionUtil, 'getQuestionViewCountById').mockResolvedValue({
+        error: 'Failed to get question',
+      } as any);
+
+      const response = await supertest(app).get(
+        '/api/question/getQuestionViewCountById/invalid-id',
+      );
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error when getting question view count by id');
+    });
+  });
+
+  describe('POST /getAIRecommendation', () => {
+    it('should return AI recommendation for flagged question', async () => {
+      const mockReqBody = { qid: '65e9b5a995b6c7045a30d823', username: 'testuser' };
+      const mockRecommendation = {
+        recommendation: 'This question appears appropriate. Recommend keeping visible.',
+      };
+
+      jest
+        .spyOn(questionUtil, 'getAIRecommendationForQuestion')
+        .mockResolvedValue(mockRecommendation);
+
+      const response = await supertest(app)
+        .post('/api/question/getAIRecommendation')
+        .send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(mockRecommendation);
+    });
+
+    it('should return 400 if qid is missing', async () => {
+      const mockReqBody = { username: 'testuser' };
+
+      const response = await supertest(app)
+        .post('/api/question/getAIRecommendation')
+        .send(mockReqBody);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toBe('Invalid request');
+    });
+
+    it('should return 500 if service returns error', async () => {
+      const mockReqBody = { qid: '65e9b5a995b6c7045a30d823', username: 'testuser' };
+
+      jest.spyOn(questionUtil, 'getAIRecommendationForQuestion').mockResolvedValue({
+        error: 'Question not found',
+      });
+
+      const response = await supertest(app)
+        .post('/api/question/getAIRecommendation')
+        .send(mockReqBody);
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error getting AI recommendation');
+    });
+
+    it('should return 500 if service throws error', async () => {
+      const mockReqBody = { qid: '65e9b5a995b6c7045a30d823', username: 'testuser' };
+
+      jest
+        .spyOn(questionUtil, 'getAIRecommendationForQuestion')
+        .mockRejectedValue(new Error('AI service error'));
+
+      const response = await supertest(app)
+        .post('/api/question/getAIRecommendation')
+        .send(mockReqBody);
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error getting AI recommendation');
+    });
+  });
+
+  describe('POST /addQuestion with AI screening', () => {
+    it('should reject question if AI screening fails', async () => {
+      jest.spyOn(questionUtil, 'screenQuestion').mockResolvedValue({
+        approved: false,
+        reason: 'Contains inappropriate content',
+      });
+
+      const response = await supertest(app).post('/api/question/addQuestion').send(mockQuestion);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toContain('Question rejected');
+      expect(response.text).toContain('inappropriate content');
+    });
+
+    it('should reject question with spam content', async () => {
+      const spamQuestion = {
+        ...mockQuestion,
+        title: 'BUY NOW!!!',
+        text: 'Click here for amazing deals!!!',
+      };
+
+      jest.spyOn(questionUtil, 'screenQuestion').mockResolvedValue({
+        approved: false,
+        reason: 'Detected spam content',
+      });
+
+      const response = await supertest(app).post('/api/question/addQuestion').send(spamQuestion);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toContain('Detected spam content');
+    });
+
+    it('should return 500 if AI screening service fails', async () => {
+      jest.spyOn(questionUtil, 'screenQuestion').mockResolvedValue({
+        error: 'AI service unavailable',
+      } as any);
+
+      const response = await supertest(app).post('/api/question/addQuestion').send(mockQuestion);
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error when saving question');
+    });
+
+    it('should proceed with question creation if AI approves', async () => {
+      jest.spyOn(questionUtil, 'screenQuestion').mockResolvedValue({ approved: true });
+      jest.spyOn(tagUtil, 'processTags').mockResolvedValue([dbTag1, dbTag2]);
+      jest.spyOn(questionUtil, 'saveQuestion').mockResolvedValueOnce(mockDatabaseQuestion);
+      jest.spyOn(databaseUtil, 'populateDocument').mockResolvedValueOnce(mockPopulatedQuestion);
+
+      const response = await supertest(app).post('/api/question/addQuestion').send(mockQuestion);
+
+      expect(response.status).toBe(200);
+      expect(questionUtil.screenQuestion).toHaveBeenCalledWith(
+        mockQuestion.title,
+        mockQuestion.text,
+      );
+    });
+  });
+
+  describe('GET /getQuestionsAskedBy', () => {
+    it('should return questions asked by specific user', async () => {
+      const mockReqQuery = { username: 'question1_user' };
+      const filteredQuestions = MOCK_POPULATED_QUESTIONS.filter(
+        q => q.askedBy === 'question1_user',
+      );
+
+      getQuestionsByOrderSpy.mockResolvedValue(MOCK_POPULATED_QUESTIONS);
+      jest.spyOn(questionUtil, 'filterQuestionsByAskedBy').mockReturnValue(filteredQuestions);
+
+      const response = await supertest(app)
+        .get('/api/question/getQuestionsAskedBy')
+        .query(mockReqQuery);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(filteredQuestions.map(q => simplifyQuestion(q)));
+    });
+
+    it('should return 400 if username is missing', async () => {
+      const response = await supertest(app).get('/api/question/getQuestionsAskedBy');
+
+      expect(response.status).toBe(400);
+      expect(response.text).toBe('Invalid request');
+    });
+
+    it('should return empty array if user has no questions', async () => {
+      const mockReqQuery = { username: 'nonexistent_user' };
+
+      getQuestionsByOrderSpy.mockResolvedValue(MOCK_POPULATED_QUESTIONS);
+      jest.spyOn(questionUtil, 'filterQuestionsByAskedBy').mockReturnValue([]);
+
+      const response = await supertest(app)
+        .get('/api/question/getQuestionsAskedBy')
+        .query(mockReqQuery);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+    });
+
+    it('should return 500 if service throws error', async () => {
+      const mockReqQuery = { username: 'test_user' };
+
+      getQuestionsByOrderSpy.mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app)
+        .get('/api/question/getQuestionsAskedBy')
+        .query(mockReqQuery);
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error getting questions asked by user');
+    });
+  });
+
+  describe('POST /getTagMetrics', () => {
+    it('should return tag metrics for specified days', async () => {
+      const mockReqBody = {
+        tagName: 'javascript',
+        days: 7,
+      };
+
+      const mockQuestionsWithTag = [
+        { ...MOCK_POPULATED_QUESTIONS[0], askDateTime: new Date() },
+        { ...MOCK_POPULATED_QUESTIONS[1], askDateTime: new Date(Date.now() - 86400000) }, // 1 day ago
+      ];
+
+      getQuestionsByOrderSpy.mockResolvedValue(MOCK_POPULATED_QUESTIONS);
+      jest.spyOn(questionUtil, 'filterQuestionsByTag').mockReturnValue(mockQuestionsWithTag as any);
+      jest.spyOn(questionUtil, 'filterQuestionsByAge').mockReturnValue(mockQuestionsWithTag as any);
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(7);
+      expect(Array.isArray(response.body)).toBe(true);
+    });
+
+    it('should return 400 if tagName is missing', async () => {
+      const mockReqBody = { days: 7 };
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toBe('Invalid request');
+    });
+
+    it('should return 400 if days is missing', async () => {
+      const mockReqBody = { tagName: 'javascript' };
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toBe('Invalid request');
+    });
+
+    it('should return 400 if days is invalid', async () => {
+      const mockReqBody = { tagName: 'javascript', days: 0 };
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(400);
+      expect(response.text).toBe('Invalid request');
+    });
+
+    it('should return array of zeros if no questions match', async () => {
+      const mockReqBody = { tagName: 'nonexistent', days: 3 };
+
+      getQuestionsByOrderSpy.mockResolvedValue(MOCK_POPULATED_QUESTIONS);
+      jest.spyOn(questionUtil, 'filterQuestionsByTag').mockReturnValue([]);
+      jest.spyOn(questionUtil, 'filterQuestionsByAge').mockReturnValue([]);
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([0, 0, 0]);
+    });
+
+    it('should return 500 if service throws error', async () => {
+      const mockReqBody = { tagName: 'javascript', days: 7 };
+
+      getQuestionsByOrderSpy.mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).post('/api/question/getTagMetrics').send(mockReqBody);
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error getting tag metrics');
     });
   });
 });

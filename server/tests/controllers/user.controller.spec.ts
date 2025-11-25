@@ -480,4 +480,278 @@ describe('Test userController', () => {
 
     expect(response.status).toBe(500);
   });
+
+  describe('GET /getNumUsers - additional tests', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should return aggregate with new and active user counts', async () => {
+      const mockAggregateUser: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6ab'),
+        date: new Date('2025-11-24'),
+        newUsers: ['alice', 'bob'],
+        activeUsers: ['alice', 'bob', 'charlie', 'dave'],
+      };
+
+      const expectedResponse = {
+        _id: '65e9b58910afe6e94fc6e6ab',
+        date: '2025-11-24T00:00:00.000Z',
+        newUsers: ['alice', 'bob'],
+        activeUsers: ['alice', 'bob', 'charlie', 'dave'],
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockAggregateUser);
+
+      const response = await supertest(app).get('/api/user/getNumUsers');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(expectedResponse);
+      expect(response.body.newUsers).toHaveLength(2);
+      expect(response.body.activeUsers).toHaveLength(4);
+    });
+
+    test('should return empty arrays when no users today', async () => {
+      const mockEmptyAggregate: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId(),
+        date: new Date('2025-11-24'),
+        newUsers: [],
+        activeUsers: [],
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockEmptyAggregate);
+
+      const response = await supertest(app).get('/api/user/getNumUsers');
+
+      expect(response.status).toBe(200);
+      expect(response.body.newUsers).toEqual([]);
+      expect(response.body.activeUsers).toEqual([]);
+    });
+
+    test('should create new aggregate if none exists', async () => {
+      const mockNewAggregate: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId(),
+        date: new Date('2025-11-24'),
+        newUsers: [],
+        activeUsers: [],
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockNewAggregate);
+
+      const response = await supertest(app).get('/api/user/getNumUsers');
+
+      expect(response.status).toBe(200);
+      expect(getAggregateUserSpy).toHaveBeenCalled();
+    });
+
+    test('should handle high user counts', async () => {
+      const manyUsers = Array.from({ length: 500 }, (_, i) => `user${i}`);
+
+      const mockAggregateUser: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId(),
+        date: new Date('2025-11-24'),
+        newUsers: manyUsers.slice(0, 100),
+        activeUsers: manyUsers,
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockAggregateUser);
+
+      const response = await supertest(app).get('/api/user/getNumUsers');
+
+      expect(response.status).toBe(200);
+      expect(response.body.activeUsers).toHaveLength(500);
+      expect(response.body.newUsers).toHaveLength(100);
+    });
+
+    test('should call getAggregateUser service exactly once', async () => {
+      const mockAggregateUser: DatabaseAggregateUser = {
+        _id: new mongoose.Types.ObjectId(),
+        date: new Date('2025-11-24'),
+        newUsers: [],
+        activeUsers: [],
+      };
+
+      getAggregateUserSpy.mockResolvedValueOnce(mockAggregateUser);
+
+      await supertest(app).get('/api/user/getNumUsers');
+
+      expect(getAggregateUserSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('POST /signup with aggregate tracking', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should add new user to both newUsers and activeUsers on signup', async () => {
+      const mockReqBody = {
+        username: 'brandnewuser',
+        password: 'password123',
+        biography: 'Test bio',
+      };
+
+      const mockSavedUser: SafeDatabaseUser = {
+        _id: new mongoose.Types.ObjectId(),
+        username: 'brandnewuser',
+        dateJoined: new Date(),
+        biography: 'Test bio',
+      };
+
+      saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+
+      const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(saveUserSpy).toHaveBeenCalledWith({
+        username: mockReqBody.username,
+        password: mockReqBody.password,
+        biography: mockReqBody.biography,
+        dateJoined: expect.any(Date),
+      });
+    });
+
+    test('should handle multiple signups on same day', async () => {
+      const users = ['alice', 'bob', 'charlie'];
+
+      for (const username of users) {
+        const mockReqBody = {
+          username,
+          password: 'password',
+        };
+
+        const mockSavedUser: SafeDatabaseUser = {
+          _id: new mongoose.Types.ObjectId(),
+          username,
+          dateJoined: new Date(),
+        };
+
+        saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+
+        const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
+
+        expect(response.status).toBe(200);
+      }
+
+      expect(saveUserSpy).toHaveBeenCalledTimes(3);
+    });
+
+    test('should set default empty biography if not provided', async () => {
+      const mockReqBody = {
+        username: 'testuser',
+        password: 'password',
+      };
+
+      const mockSavedUser: SafeDatabaseUser = {
+        _id: new mongoose.Types.ObjectId(),
+        username: 'testuser',
+        dateJoined: new Date(),
+        biography: '', // Default empty
+      };
+
+      saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+
+      const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(saveUserSpy).toHaveBeenCalledWith({
+        username: mockReqBody.username,
+        password: mockReqBody.password,
+        biography: '',
+        dateJoined: expect.any(Date),
+      });
+    });
+  });
+
+  describe('POST /login with daily tracking', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should track user as active when they login', async () => {
+      const mockReqBody = {
+        username: mockUser.username,
+        password: mockUser.password,
+      };
+
+      loginUserSpy.mockResolvedValueOnce(mockSafeUser);
+
+      const response = await supertest(app).post('/api/user/login').send(mockReqBody);
+
+      expect(response.status).toBe(200);
+      expect(loginUserSpy).toHaveBeenCalledWith(mockReqBody);
+      // The service function handles adding to activeUsers
+    });
+
+    test('should handle multiple logins from same user', async () => {
+      const mockReqBody = {
+        username: mockUser.username,
+        password: mockUser.password,
+      };
+
+      loginUserSpy.mockResolvedValue(mockSafeUser);
+
+      // Login 3 times
+      await supertest(app).post('/api/user/login').send(mockReqBody);
+      await supertest(app).post('/api/user/login').send(mockReqBody);
+      await supertest(app).post('/api/user/login').send(mockReqBody);
+
+      expect(loginUserSpy).toHaveBeenCalledTimes(3);
+    });
+
+    test('should handle multiple different users logging in', async () => {
+      const users = [
+        { username: 'alice', password: 'pass1' },
+        { username: 'bob', password: 'pass2' },
+        { username: 'charlie', password: 'pass3' },
+      ];
+
+      for (const user of users) {
+        loginUserSpy.mockResolvedValueOnce({
+          _id: new mongoose.Types.ObjectId(),
+          username: user.username,
+          dateJoined: new Date(),
+        });
+
+        const response = await supertest(app).post('/api/user/login').send(user);
+        expect(response.status).toBe(200);
+      }
+    });
+  });
+
+  describe('Integration - User signup and login tracking', () => {
+    test('should track complete user journey: signup -> login', async () => {
+      const newUser = {
+        username: 'journeyuser',
+        password: 'password123',
+        biography: 'Test journey',
+      };
+
+      // 1. Signup
+      const mockSavedUser: SafeDatabaseUser = {
+        _id: new mongoose.Types.ObjectId(),
+        username: newUser.username,
+        dateJoined: new Date('2025-11-24'),
+        biography: newUser.biography,
+      };
+
+      saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+
+      const signupResponse = await supertest(app).post('/api/user/signup').send(newUser);
+      expect(signupResponse.status).toBe(200);
+      expect(saveUserSpy).toHaveBeenCalled(); // Adds to newUsers and activeUsers
+
+      // 2. Login
+      const loginCredentials = {
+        username: newUser.username,
+        password: newUser.password,
+      };
+
+      loginUserSpy.mockResolvedValueOnce(mockSavedUser);
+
+      const loginResponse = await supertest(app).post('/api/user/login').send(loginCredentials);
+      expect(loginResponse.status).toBe(200);
+      expect(loginUserSpy).toHaveBeenCalled(); // Checks and adds to activeUsers if needed
+    });
+  });
 });

@@ -1,5 +1,8 @@
 import 'dotenv/config';
 
+// Set test API key for OpenAI client (prevents "Missing credentials" error)
+process.env.OPENAI_API_KEY = 'test-key-for-testing';
+
 /* eslint no-console: "off" */
 
 let logs: string[] = [];
