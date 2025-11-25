@@ -28,7 +28,7 @@ export const loginUser = (
   cy.contains("Welcome to SegFault!");
   cy.contains("Sign up").click();
   cy.get("#username-input").type("test");
-  cy.get("#password-input").type("test"); // original password
+  cy.get("#password-input").type("test");
   cy.get('input[placeholder="Confirm your password"]').type("test"); // confirm
   cy.contains("Submit").click();
   cy.url().should("include", "/home");
@@ -36,7 +36,7 @@ export const loginUser = (
   cy.visit("http://localhost:4530/oldlogin");
   cy.contains("Welcome to SegFault!");
   cy.get("#username-input").type(username);
-  cy.get("#password-input").type(password); // original password
+  cy.get("#password-input").type(password);
   cy.contains("Submit").click();
   cy.url().should("include", "/home");
 };
