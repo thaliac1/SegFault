@@ -5,6 +5,11 @@ The team project for this class is designed to mirror the experiences of a softw
 
 Run `npm install` in the root directory to install all dependencies for the `client`, `server`, and `shared` folders.
 
+Create a `.env` file in the `server` directory with the following content:
+```
+OPENAI_API_KEY=[your API key here]
+```
+
 > [!NOTE]
 > Refer to [IP1](https://neu-se.github.io/CS4530-Spring-2025/assignments/ip1) and [IP2](https://neu-se.github.io/CS4530-Spring-2025/assignments/ip2) for further instructions related to setting up MongoDB, setting environment variables, and running the client and server.
 

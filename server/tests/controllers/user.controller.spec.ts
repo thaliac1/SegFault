@@ -2,7 +2,8 @@ import supertest from 'supertest';
 import mongoose from 'mongoose';
 import { app } from '../../app';
 import * as util from '../../services/user.service';
-import { SafeDatabaseUser, User, DatabaseAggregateUser } from '../../types/types';
+import * as ai from '../../services/ai.service';
+import { SafeDatabaseUser, User, DatabaseAggregateUser, AIResponse } from '../../types/types';
 
 const mockUser: User = {
   username: 'user1',
@@ -29,6 +30,7 @@ const getUserByUsernameSpy = jest.spyOn(util, 'getUserByUsername');
 const getUsersListSpy = jest.spyOn(util, 'getUsersList');
 const deleteUserByUsernameSpy = jest.spyOn(util, 'deleteUserByUsername');
 const getAggregateUserSpy = jest.spyOn(util, 'getAggregateUser');
+const queryAiSpy = jest.spyOn(ai, 'default');
 
 describe('Test userController', () => {
   describe('POST /signup', () => {
@@ -40,6 +42,11 @@ describe('Test userController', () => {
       };
 
       saveUserSpy.mockResolvedValueOnce({ ...mockSafeUser, biography: mockReqBody.biography });
+      const mockAiResponse: AIResponse = {
+        response: 'false',
+      };
+
+      queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
       const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
 
@@ -581,7 +588,7 @@ describe('Test userController', () => {
 
   describe('POST /signup with aggregate tracking', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      jest.resetAllMocks();
     });
 
     test('should add new user to both newUsers and activeUsers on signup', async () => {
@@ -599,7 +606,11 @@ describe('Test userController', () => {
       };
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+      const mockAiResponse: AIResponse = {
+        response: 'false',
+      };
 
+      queryAiSpy.mockResolvedValueOnce(mockAiResponse);
       const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
 
       expect(response.status).toBe(200);
@@ -627,6 +638,11 @@ describe('Test userController', () => {
         };
 
         saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+        const mockAiResponse: AIResponse = {
+          response: 'false',
+        };
+
+        queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
         const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
 
@@ -650,6 +666,11 @@ describe('Test userController', () => {
       };
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+      const mockAiResponse: AIResponse = {
+        response: 'false',
+      };
+
+      queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
       const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
 
@@ -736,6 +757,11 @@ describe('Test userController', () => {
       };
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
+      const mockAiResponse: AIResponse = {
+        response: 'false',
+      };
+
+      queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
       const signupResponse = await supertest(app).post('/api/user/signup').send(newUser);
       expect(signupResponse.status).toBe(200);

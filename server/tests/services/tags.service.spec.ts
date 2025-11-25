@@ -435,6 +435,9 @@ describe('Tag model', () => {
         populate: jest.fn().mockResolvedValue(mockQuestions),
       } as any);
 
+      // Set the fake date to 2025-11-24
+      jest.useFakeTimers().setSystemTime(new Date('2025-11-24'));
+
       const result = await getTagTrends(['react'], 7);
 
       // Check first day (2025-11-18 if today is 2025-11-24)
