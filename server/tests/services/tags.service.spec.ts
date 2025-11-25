@@ -436,9 +436,7 @@ describe('Tag model', () => {
       } as any);
 
       // Set the fake date to 2025-11-24
-      jest
-        .useFakeTimers()
-        .setSystemTime(new Date('2025-11-24'));
+      jest.useFakeTimers().setSystemTime(new Date('2025-11-24'));
 
       const result = await getTagTrends(['react'], 7);
 

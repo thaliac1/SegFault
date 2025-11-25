@@ -43,8 +43,8 @@ describe('Test userController', () => {
 
       saveUserSpy.mockResolvedValueOnce({ ...mockSafeUser, biography: mockReqBody.biography });
       const mockAiResponse: AIResponse = {
-        response: "false",
-      }
+        response: 'false',
+      };
 
       queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
@@ -607,8 +607,8 @@ describe('Test userController', () => {
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
       const mockAiResponse: AIResponse = {
-        response: "false",
-      }
+        response: 'false',
+      };
 
       queryAiSpy.mockResolvedValueOnce(mockAiResponse);
       const response = await supertest(app).post('/api/user/signup').send(mockReqBody);
@@ -639,8 +639,8 @@ describe('Test userController', () => {
 
         saveUserSpy.mockResolvedValueOnce(mockSavedUser);
         const mockAiResponse: AIResponse = {
-          response: "false",
-        }
+          response: 'false',
+        };
 
         queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
@@ -667,8 +667,8 @@ describe('Test userController', () => {
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
       const mockAiResponse: AIResponse = {
-        response: "false",
-      }
+        response: 'false',
+      };
 
       queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
@@ -758,8 +758,8 @@ describe('Test userController', () => {
 
       saveUserSpy.mockResolvedValueOnce(mockSavedUser);
       const mockAiResponse: AIResponse = {
-        response: "false",
-      }
+        response: 'false',
+      };
 
       queryAiSpy.mockResolvedValueOnce(mockAiResponse);
 
