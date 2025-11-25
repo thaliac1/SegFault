@@ -92,15 +92,15 @@ const SideBarNav = () => {
           Admin
         </NavLink>
       )}
-      {user.role === 'moderator' ||
-        (user.role === 'admin' && (
+      {(user.role === 'moderator' ||
+        user.role === 'admin') && (
           <NavLink
             to='/moderator'
             id='menu_moderator'
             className={({ isActive }) => `menu_button ${isActive ? 'menu_selected' : ''}`}>
             Moderator
           </NavLink>
-        ))}
+        )}
     </div>
   );
 };

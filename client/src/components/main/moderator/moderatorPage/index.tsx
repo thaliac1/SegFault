@@ -12,7 +12,7 @@ const ModeratorPage = () => {
   const { reportedQuestions, loading, errorMessage, refreshReportedQuestions } = useModeratorPage();
 
   // only allow access to users with MODERATOR role
-  if (user.role === 'moderator' || user.role === 'admin') {
+  if (user.role !== 'moderator' && user.role !== 'admin') {
     return (
       <div className='moderator-page'>
         <h1>Access Denied</h1>
