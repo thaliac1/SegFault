@@ -28,7 +28,7 @@ const TagTrendsChart = () => {
 
   useEffect(() => {
     fetchAllTags();
-  }, []);
+  }, [fetchAllTags]);
 
   const handleTagChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const options = e.target.options;

@@ -68,7 +68,7 @@ const useAuthCallback = () => {
     };
 
     authenticate();
-  }, [user, isAuthenticated, isLoading, navigate, setUser]);
+  }, [user, isAuthenticated, isLoading, navigate, setUser, logout]);
 };
 
 export default useAuthCallback;

@@ -11,8 +11,11 @@ import queryAI from '../services/aiService';
  */
 const useAdminPage = () => {
   const [aiResponse, setAiResponse] = useState<string>('Generating...');
+  const [hasLoaded, setHasLoaded] = useState<boolean>(false);
 
   useEffect(() => {
+    if (hasLoaded) return; // Prevent duplicate calls
+
     const getAIResponse = async () => {
       const numAnswersFromDb = await getNumAnswers();
       const numQuestionsFromDb = await getNumQuestions();
@@ -22,17 +25,16 @@ const useAdminPage = () => {
       const resp: AIAnswerResponse = await queryAI(prompt);
       if ('error' in resp) {
         setAiResponse(`Error occurred fetching AI summary. ${resp.error}`);
+        setHasLoaded(true);
         return;
       }
 
-      // Only change AI response if it was previously "Generating..."
-      if (aiResponse === 'Generating...') {
-        setAiResponse(resp.response);
-      }
+      setAiResponse(resp.response);
+      setHasLoaded(true);
     };
 
     getAIResponse();
-  }, []);
+  }, [hasLoaded]);
 
   return {
     aiResponse,
