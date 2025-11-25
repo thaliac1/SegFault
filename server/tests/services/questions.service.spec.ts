@@ -1,3 +1,23 @@
+import queryAI from '../../services/ai.service';
+
+jest.mock('../../utils/openaiClient', () => ({
+  __esModule: true,
+  default: {
+    chat: {
+      completions: {
+        create: jest.fn().mockResolvedValue({
+          choices: [{ message: { content: 'APPROVED' } }],
+        }),
+      },
+    },
+  },
+}));
+
+jest.mock('../../services/ai.service', () => ({
+  __esModule: true,
+  default: jest.fn().mockResolvedValue({ response: 'APPROVED' }),
+}));
+
 import mongoose, { Query } from 'mongoose';
 import QuestionModel from '../../models/questions.model';
 import {
@@ -8,6 +28,12 @@ import {
   saveQuestion,
   addVoteToQuestion,
   getCommunityQuestions,
+  getCommunityQuestionViewStats,
+  getQuestionAggregate,
+  getMostViewedQuestions,
+  getQuestionViewCountById,
+  screenQuestion,
+  getAIRecommendationForQuestion,
 } from '../../services/question.service';
 import { DatabaseQuestion, PopulatedDatabaseQuestion } from '../../types/types';
 import {
@@ -608,6 +634,472 @@ describe('Question model', () => {
       const result = await getCommunityQuestions('65e9b58910afe6e94fc6e6a2');
 
       expect(result.length).toEqual(0);
+    });
+  });
+
+  describe('getCommunityQuestionViewStats', () => {
+    test('should return view statistics for all communities', async () => {
+      const mockCommunity1 = {
+        _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6f1'),
+        name: 'JavaScript Community',
+        participants: ['user1', 'user2', 'user3'],
+      };
+
+      const mockCommunity2 = {
+        _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6f2'),
+        name: 'Python Community',
+        participants: ['user4', 'user5'],
+      };
+
+      const mockQuestions = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a1'),
+          title: 'Question 1',
+          views: ['user1', 'user2', 'user6'], // 2 members, 1 non-member
+          community: mockCommunity1,
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a2'),
+          title: 'Question 2',
+          views: ['user3', 'user7', 'user8'], // 1 member, 2 non-members
+          community: mockCommunity1,
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a3'),
+          title: 'Question 3',
+          views: ['user4', 'user9'], // 1 member, 1 non-member
+          community: mockCommunity2,
+        },
+      ];
+
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockQuestions),
+      } as any);
+
+      const result = await getCommunityQuestionViewStats();
+
+      expect(result).toHaveLength(2);
+
+      // Check JavaScript Community stats
+      const jsStats = result.find(s => s.communityName === 'JavaScript Community');
+      expect(jsStats).toBeDefined();
+      expect(jsStats!.totalQuestions).toBe(2);
+      expect(jsStats!.memberViews).toBe(3); // user1, user2, user3
+      expect(jsStats!.nonMemberViews).toBe(3); // user6, user7, user8
+
+      // Check Python Community stats
+      const pyStats = result.find(s => s.communityName === 'Python Community');
+      expect(pyStats).toBeDefined();
+      expect(pyStats!.totalQuestions).toBe(1);
+      expect(pyStats!.memberViews).toBe(1); // user4
+      expect(pyStats!.nonMemberViews).toBe(1); // user9
+    });
+
+    test('should return empty array when no questions have communities', async () => {
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue([]),
+      } as any);
+
+      const result = await getCommunityQuestionViewStats();
+
+      expect(result).toEqual([]);
+    });
+
+    test('should handle questions with null community', async () => {
+      const mockQuestions = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a1'),
+          title: 'Question without community',
+          views: ['user1', 'user2'],
+          community: null,
+        },
+      ];
+
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockQuestions),
+      } as any);
+
+      const result = await getCommunityQuestionViewStats();
+
+      expect(result).toEqual([]);
+    });
+
+    test('should return empty array if find throws an error', async () => {
+      jest.spyOn(QuestionModel, 'find').mockImplementation(() => {
+        throw new Error('Database error');
+      });
+
+      const result = await getCommunityQuestionViewStats();
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getQuestionAggregate', () => {
+    test("should return today's question count", async () => {
+      const mockAggregate = {
+        date: '2025-11-24',
+        newQuestions: 15,
+      };
+
+      jest.spyOn(AggregateQuestionModel, 'findOne').mockResolvedValue(mockAggregate as any);
+
+      const result = await getQuestionAggregate();
+
+      expect(result).toBe(15);
+    });
+
+    test('should return 0 when no aggregate exists for today', async () => {
+      jest.spyOn(AggregateQuestionModel, 'findOne').mockResolvedValue(null);
+
+      const result = await getQuestionAggregate();
+
+      expect(result).toBe(0);
+    });
+
+    test('should return error if findOne throws an error', async () => {
+      jest.spyOn(AggregateQuestionModel, 'findOne').mockRejectedValue(new Error('Database error'));
+
+      const result = await getQuestionAggregate();
+
+      expect(result).toHaveProperty('error');
+      expect((result as any).error).toBe('Database error');
+    });
+  });
+
+  describe('getMostViewedQuestions', () => {
+    test('should return top N most viewed questions', async () => {
+      const mockQuestions = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+          title: 'Popular Question',
+          views: ['user1', 'user2', 'user3', 'user4', 'user5'],
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6dc'),
+          title: 'Less Popular',
+          views: ['user1', 'user2', 'user3'],
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b716ff0e892116b2de09'),
+          title: 'Least Popular',
+          views: ['user1'],
+        },
+      ];
+
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockQuestions),
+      } as any);
+
+      const result = await getMostViewedQuestions(2);
+
+      expect(result).toHaveLength(2);
+      expect(result[0]._id.toString()).toBe('65e9b5a995b6c7045a30d823');
+      expect(result[1]._id.toString()).toBe('65e9b58910afe6e94fc6e6dc');
+    });
+
+    test('should return all questions if limit is larger than total', async () => {
+      const mockQuestions = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+          views: ['user1', 'user2'],
+        },
+      ];
+
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue(mockQuestions),
+      } as any);
+
+      const result = await getMostViewedQuestions(10);
+
+      expect(result).toHaveLength(1);
+    });
+
+    test('should use default limit of 20 when not specified', async () => {
+      jest.spyOn(QuestionModel, 'find').mockReturnValue({
+        populate: jest.fn().mockResolvedValue([]),
+      } as any);
+
+      await getMostViewedQuestions();
+
+      // Verify getQuestionsByOrder was called (which is what getMostViewedQuestions uses)
+      expect(QuestionModel.find).toHaveBeenCalled();
+    });
+
+    test('should return empty array if error occurs', async () => {
+      jest.spyOn(QuestionModel, 'find').mockImplementation(() => {
+        throw new Error('Database error');
+      });
+
+      const result = await getMostViewedQuestions(10);
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getQuestionViewCountById', () => {
+    test('should return view count for a question', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        views: ['user1', 'user2', 'user3'],
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+
+      const result = await getQuestionViewCountById('65e9b5a995b6c7045a30d823');
+
+      expect(result).toBe(3);
+    });
+
+    test('should return error if question not found', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(null);
+
+      const result = await getQuestionViewCountById('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('error');
+    });
+
+    test('should return error if findById throws an error', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockRejectedValue(new Error('Database error'));
+
+      const result = await getQuestionViewCountById('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('error');
+      expect((result as any).error).toBe('Database error');
+    });
+  });
+
+  describe('screenQuestion', () => {
+    // Cast the mocked import
+    const mockQueryAI = queryAI as jest.MockedFunction<typeof queryAI>;
+
+    beforeEach(() => {
+      mockQueryAI.mockClear();
+    });
+
+    test('should approve appropriate question', async () => {
+      mockQueryAI.mockResolvedValue({ response: 'APPROVED' });
+
+      const result = await screenQuestion('How to use React?', 'I need help with React hooks');
+
+      expect(result).toEqual({ approved: true });
+    });
+
+    test('should reject inappropriate question with reason', async () => {
+      mockQueryAI.mockResolvedValue({
+        response: 'REJECTED: Contains spam content',
+      });
+
+      const result = await screenQuestion('Buy cheap products!!!', 'Click here now!!!');
+
+      expect(result).toEqual({
+        approved: false,
+        reason: 'Contains spam content',
+      });
+    });
+
+    test('should default to approved if AI response is unclear', async () => {
+      mockQueryAI.mockResolvedValue({ response: 'Unclear response' });
+
+      const result = await screenQuestion('Valid question', 'Valid content');
+
+      expect(result).toEqual({ approved: true });
+    });
+
+    test('should return error if AI service fails', async () => {
+      mockQueryAI.mockResolvedValue({ error: 'AI service unavailable' });
+
+      const result = await screenQuestion('Question', 'Content');
+
+      expect(result).toHaveProperty('error');
+      expect((result as any).error).toBe('AI service unavailable');
+    });
+
+    test('should handle exceptions from AI service', async () => {
+      mockQueryAI.mockRejectedValue(new Error('Network error'));
+
+      const result = await screenQuestion('Question', 'Content');
+
+      expect(result).toHaveProperty('error');
+    });
+  });
+
+  describe('getAIRecommendationForQuestion', () => {
+    const mockQueryAI = queryAI as jest.MockedFunction<typeof queryAI>;
+
+    beforeEach(() => {
+      mockQueryAI.mockClear();
+    });
+
+    test('should return AI recommendation for flagged question', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Controversial Question',
+        text: 'Some content',
+        reportedBy: ['user1', 'user2'],
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+      mockQueryAI.mockResolvedValue({
+        response:
+          'This question appears to be appropriate despite reports. Recommend keeping it visible.',
+      });
+
+      const result = await getAIRecommendationForQuestion('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('recommendation');
+      expect((result as any).recommendation).toContain('appropriate');
+    });
+
+    test('should return error if question not found', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(null);
+
+      const result = await getAIRecommendationForQuestion('65e9b5a995b6c7045a30d823');
+
+      expect(result).toEqual({ error: 'Question not found' });
+    });
+
+    test('should handle questions with no reports', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Normal Question',
+        text: 'Content',
+        reportedBy: [],
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+      mockQueryAI.mockResolvedValue({
+        response: 'No reports, question seems fine.',
+      });
+
+      const result = await getAIRecommendationForQuestion('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('recommendation');
+    });
+
+    test('should return error if AI service fails', async () => {
+      const mockQuestion = {
+        _id: new mongoose.Types.ObjectId('65e9b5a995b6c7045a30d823'),
+        title: 'Question',
+        text: 'Content',
+        reportedBy: ['user1'],
+      };
+
+      jest.spyOn(QuestionModel, 'findById').mockResolvedValue(mockQuestion as any);
+      mockQueryAI.mockResolvedValue({ error: 'AI service error' });
+
+      const result = await getAIRecommendationForQuestion('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('error');
+      expect((result as any).error).toBe('AI service error');
+    });
+
+    test('should handle exceptions', async () => {
+      jest.spyOn(QuestionModel, 'findById').mockRejectedValue(new Error('Database error'));
+
+      const result = await getAIRecommendationForQuestion('65e9b5a995b6c7045a30d823');
+
+      expect(result).toHaveProperty('error');
+      expect((result as any).error).toContain('Error getting AI recommendation');
+    });
+  });
+
+  describe('saveQuestion with aggregate tracking', () => {
+    test('should increment daily question count when saving question', async () => {
+      const mockQn = {
+        title: 'New Question',
+        text: 'Question content',
+        tags: [tag1, tag2],
+        askedBy: 'testuser',
+        askDateTime: new Date(),
+        answers: [],
+        views: [],
+        upVotes: [],
+        downVotes: [],
+        comments: [],
+        community: null,
+      };
+
+      const mockAggregate = {
+        date: '2025-11-24',
+        newQuestions: 5,
+      };
+
+      jest
+        .spyOn(AggregateQuestionModel, 'findOneAndUpdate')
+        .mockResolvedValue(mockAggregate as any);
+      jest.spyOn(QuestionModel, 'create').mockResolvedValue({
+        ...mockQn,
+        _id: new mongoose.Types.ObjectId(),
+      } as any);
+
+      const result = await saveQuestion(mockQn);
+
+      expect(AggregateQuestionModel.findOneAndUpdate).toHaveBeenCalled();
+      expect(result).not.toHaveProperty('error');
+    });
+
+    test('should create new aggregate if none exists for today', async () => {
+      const mockQn = {
+        title: 'New Question',
+        text: 'Question content',
+        tags: [tag1, tag2],
+        askedBy: 'testuser',
+        askDateTime: new Date(),
+        answers: [],
+        views: [],
+        upVotes: [],
+        downVotes: [],
+        comments: [],
+        community: null,
+      };
+
+      // First call returns null (no existing aggregate)
+      // Second call returns newly created aggregate
+      jest.spyOn(AggregateQuestionModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-24',
+        newQuestions: 1,
+      } as any);
+
+      jest.spyOn(QuestionModel, 'create').mockResolvedValue({
+        ...mockQn,
+        _id: new mongoose.Types.ObjectId(),
+      } as any);
+
+      const result = await saveQuestion(mockQn);
+
+      expect(AggregateQuestionModel.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ date: expect.any(String) }),
+        { $inc: { newQuestions: 1 } },
+        { upsert: true, new: true },
+      );
+      expect(result).not.toHaveProperty('error');
+    });
+
+    test('should return error if aggregate update fails', async () => {
+      const mockQn = {
+        title: 'New Question',
+        text: 'Question content',
+        tags: [tag1, tag2],
+        askedBy: 'testuser',
+        askDateTime: new Date(),
+        answers: [],
+        views: [],
+        upVotes: [],
+        downVotes: [],
+        comments: [],
+        community: null,
+      };
+
+      jest.spyOn(AggregateQuestionModel, 'findOneAndUpdate').mockResolvedValue(null);
+      jest.spyOn(QuestionModel, 'create').mockResolvedValue({
+        ...mockQn,
+        _id: new mongoose.Types.ObjectId(),
+      } as any);
+
+      const result = await saveQuestion(mockQn);
+
+      expect(result).toEqual({ error: 'Error when saving a question' });
     });
   });
 });

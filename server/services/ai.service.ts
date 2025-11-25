@@ -11,7 +11,7 @@ const queryAI = async (prompt: string): Promise<AIAnswerResponse> => {
   try {
     // Query openAI model
     const response = await openai.responses.create({
-      model: 'gpt-4',
+      model: 'gpt-5-nano',
       input: prompt,
     });
 

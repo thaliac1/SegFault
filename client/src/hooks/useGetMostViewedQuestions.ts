@@ -25,11 +25,11 @@ const useGetMostViewedQuestions = () => {
       let questionStr = '';
 
       for (const question of data) {
-        questionStr += `Title: ${question.title}\nText: ${question.text}\nViews: ${question.views.length}\n---`;
+        questionStr += `Title: ${question.title}\n\n\n---`;
       }
 
       // Get AI to create a summary based on the most viewed questions
-      const prompt = `Create a brief 1-sentence summary based on the following data for the 20 most viewed questions. Keep it under 30 words. ${questionStr}`;
+      const prompt = `Create a brief 1-sentence recommendation to improve user activity based on the following data for the 20 most viewed questions. Keep it under 30 words. ${questionStr}`;
       const resp: AIAnswerResponse = await queryAI(prompt);
 
       if ('error' in resp) {

@@ -56,6 +56,27 @@ describe('Answer model', () => {
   };
 
   describe('saveAnswer', () => {
+    test('should save answer with all required fields', async () => {
+      const mockAnswer = {
+        text: 'Complete test answer',
+        ansBy: 'testUser',
+        ansDateTime: new Date('2025-11-24T10:30:00'),
+        comments: [],
+      };
+
+      const mockDBAnswer = {
+        ...mockAnswer,
+        _id: new mongoose.Types.ObjectId(),
+      };
+
+      jest.spyOn(AnswerModel, 'create').mockResolvedValueOnce(mockDBAnswer as any);
+
+      const result = await saveAnswer(mockAnswer);
+
+      expect(result).not.toHaveProperty('error');
+      expect(AnswerModel.create).toHaveBeenCalledWith(mockAnswer);
+    });
+
     test('saveAnswer should return the saved answer', async () => {
       const mockAnswer = {
         text: 'This is a test answer',
@@ -169,6 +190,118 @@ describe('Answer model', () => {
 
       expect(result).toHaveProperty('error');
     });
+
+    test('should increment daily answer count when answer is added', async () => {
+      const question: DatabaseQuestion = QUESTIONS.filter(
+        q => q._id && q._id.toString() === '65e9b5a995b6c7045a30d823',
+      )[0];
+
+      const mockAggregate = {
+        date: '2025-11-24',
+        newAnswers: 5,
+      };
+
+      jest
+        .spyOn(QuestionModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce({ ...question, answers: [...question.answers, ans4._id] });
+
+      jest.spyOn(AggregateAnswerModel, 'findOneAndUpdate').mockResolvedValue(mockAggregate as any);
+
+      const result = await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      expect(AggregateAnswerModel.findOneAndUpdate).toHaveBeenCalledWith(
+        { date: expect.any(String) },
+        { $inc: { newAnswers: 1 } },
+        { upsert: true, new: true },
+      );
+      expect(result).not.toHaveProperty('error');
+    });
+
+    test('should create new aggregate document for new day', async () => {
+      const question: DatabaseQuestion = QUESTIONS.filter(
+        q => q._id && q._id.toString() === '65e9b5a995b6c7045a30d823',
+      )[0];
+
+      // First answer of the day - aggregate doesn't exist yet
+      const newAggregate = {
+        date: '2025-11-24',
+        newAnswers: 1,
+      };
+
+      jest
+        .spyOn(QuestionModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce({ ...question, answers: [...question.answers, ans4._id] });
+
+      jest.spyOn(AggregateAnswerModel, 'findOneAndUpdate').mockResolvedValue(newAggregate as any);
+
+      const result = await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      expect(AggregateAnswerModel.findOneAndUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ date: expect.any(String) }),
+        { $inc: { newAnswers: 1 } },
+        { upsert: true, new: true },
+      );
+      expect(result).not.toHaveProperty('error');
+    });
+
+    test('should handle multiple answers added on same day', async () => {
+      const question: DatabaseQuestion = QUESTIONS.filter(
+        q => q._id && q._id.toString() === '65e9b5a995b6c7045a30d823',
+      )[0];
+
+      const mockAggregates = [
+        { date: '2025-11-24', newAnswers: 1 },
+        { date: '2025-11-24', newAnswers: 2 },
+        { date: '2025-11-24', newAnswers: 3 },
+      ];
+
+      jest.spyOn(QuestionModel, 'findOneAndUpdate').mockResolvedValue({
+        ...question,
+        answers: [...question.answers, ans4._id],
+      } as any);
+
+      // First answer
+      jest
+        .spyOn(AggregateAnswerModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce(mockAggregates[0] as any);
+      await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      // Second answer
+      jest
+        .spyOn(AggregateAnswerModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce(mockAggregates[1] as any);
+      await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      // Third answer
+      jest
+        .spyOn(AggregateAnswerModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce(mockAggregates[2] as any);
+      await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      expect(AggregateAnswerModel.findOneAndUpdate).toHaveBeenCalledTimes(3);
+    });
+
+    test('should use correct date format for aggregate', async () => {
+      const question: DatabaseQuestion = QUESTIONS.filter(
+        q => q._id && q._id.toString() === '65e9b5a995b6c7045a30d823',
+      )[0];
+
+      jest.spyOn(QuestionModel, 'findOneAndUpdate').mockResolvedValueOnce({
+        ...question,
+        answers: [...question.answers, ans4._id],
+      } as any);
+
+      jest.spyOn(AggregateAnswerModel, 'findOneAndUpdate').mockResolvedValue({
+        date: '2025-11-24',
+        newAnswers: 1,
+      } as any);
+
+      await addAnswerToQuestion('65e9b5a995b6c7045a30d823', ans4);
+
+      // Verify date format is YYYY-MM-DD
+      const callArgs = (AggregateAnswerModel.findOneAndUpdate as jest.Mock).mock.calls[0][0];
+      expect(callArgs.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
   });
 
   describe('getAnswerAggregate', () => {
@@ -204,6 +337,134 @@ describe('Answer model', () => {
       const result = await getAnswerAggregate();
 
       expect(result).toHaveProperty('error');
+    });
+
+    test('should return correct count for different days', async () => {
+      const mockAggregates = [
+        { date: '2025-11-22', newAnswers: 10 },
+        { date: '2025-11-23', newAnswers: 15 },
+        { date: '2025-11-24', newAnswers: 7 },
+      ];
+
+      // Today's count
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce(mockAggregates[2] as any);
+      const todayResult = await getAnswerAggregate();
+      expect(todayResult).toBe(7);
+
+      // Different day's count would be different
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce(mockAggregates[1] as any);
+      const yesterdayResult = await getAnswerAggregate();
+      expect(yesterdayResult).toBe(15);
+    });
+
+    test('should handle high answer counts', async () => {
+      const mockAggregate = {
+        _id: new mongoose.Types.ObjectId(),
+        date: new Date('2025-11-24'),
+        newAnswers: 9999,
+      };
+
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValue(mockAggregate as any);
+
+      const result = await getAnswerAggregate();
+
+      expect(result).toBe(9999);
+    });
+
+    test('should return separate counts for different days', async () => {
+      // Simulate different days having different counts
+      const day1Aggregate = {
+        date: '2025-11-22',
+        newAnswers: 5,
+      };
+      const day2Aggregate = {
+        date: '2025-11-23',
+        newAnswers: 0,
+      };
+      const day3Aggregate = {
+        date: '2025-11-24',
+        newAnswers: 12,
+      };
+
+      // Day 1
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce(day1Aggregate as any);
+      expect(await getAnswerAggregate()).toBe(5);
+
+      // Day 2 (no answers)
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce(day2Aggregate as any);
+      expect(await getAnswerAggregate()).toBe(0);
+
+      // Day 3
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce(day3Aggregate as any);
+      expect(await getAnswerAggregate()).toBe(12);
+    });
+
+    test('should return error with detailed message on database failure', async () => {
+      const dbError = new Error('Connection timeout');
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockRejectedValue(dbError);
+
+      const result = await getAnswerAggregate();
+
+      expect(result).toEqual({ error: 'Connection timeout' });
+    });
+
+    test('should handle malformed date in aggregate', async () => {
+      const mockAggregate = {
+        _id: new mongoose.Types.ObjectId(),
+        date: 'invalid-date',
+        newAnswers: 5,
+      };
+
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValue(mockAggregate as any);
+
+      // Should still return the count even if date format is off
+      const result = await getAnswerAggregate();
+      expect(typeof result === 'number' ? result : -1).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  describe('Answer aggregate daily reset behavior', () => {
+    test('should show count resets between days', async () => {
+      const question: DatabaseQuestion = QUESTIONS[0];
+
+      // Day 1: Add 3 answers
+      jest.spyOn(QuestionModel, 'findOneAndUpdate').mockResolvedValue({
+        ...question,
+        answers: [ans4._id],
+      } as any);
+
+      jest
+        .spyOn(AggregateAnswerModel, 'findOneAndUpdate')
+        .mockResolvedValueOnce({ date: '2025-11-22', newAnswers: 1 } as any)
+        .mockResolvedValueOnce({ date: '2025-11-22', newAnswers: 2 } as any)
+        .mockResolvedValueOnce({ date: '2025-11-22', newAnswers: 3 } as any);
+
+      await addAnswerToQuestion(question._id.toString(), ans4);
+      await addAnswerToQuestion(question._id.toString(), ans4);
+      await addAnswerToQuestion(question._id.toString(), ans4);
+
+      // Verify Day 1 had 3 answers
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce({
+        date: '2025-11-22',
+        newAnswers: 3,
+      } as any);
+      const day1Count = await getAnswerAggregate();
+      expect(day1Count).toBe(3);
+
+      // Day 2: Fresh start (count resets to 0, then adds 1)
+      jest.spyOn(AggregateAnswerModel, 'findOneAndUpdate').mockResolvedValueOnce({
+        date: '2025-11-23',
+        newAnswers: 1,
+      } as any);
+
+      await addAnswerToQuestion(question._id.toString(), ans4);
+
+      jest.spyOn(AggregateAnswerModel, 'findOne').mockResolvedValueOnce({
+        date: '2025-11-23',
+        newAnswers: 1,
+      } as any);
+      const day2Count = await getAnswerAggregate();
+      expect(day2Count).toBe(1); // Reset, only 1 answer today
     });
   });
 
