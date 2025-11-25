@@ -48,8 +48,9 @@ const useAuthCallback = () => {
               alert(error);
               setUser(null);
               logout({
-                returnTo: window.location.origin,
+                logoutParams: { returnTo: window.location.origin },
               });
+              return;
             }
           }
         } else {
