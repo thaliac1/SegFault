@@ -24,7 +24,6 @@ import {
   Tag,
   VoteResponse,
 } from '../../types/types';
-import { mock } from 'node:test';
 
 const screenQuestionSpy = jest.spyOn(questionUtil, 'screenQuestion');
 const addVoteToQuestionSpy = jest.spyOn(questionUtil, 'addVoteToQuestion');
