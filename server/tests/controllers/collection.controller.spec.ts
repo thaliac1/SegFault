@@ -44,6 +44,12 @@ const getCollectionsByUsernameSpy = jest.spyOn(collectionService, 'getCollection
 const getCollectionByIdSpy = jest.spyOn(collectionService, 'getCollectionById');
 const addQuestionToCollectionSpy = jest.spyOn(collectionService, 'addQuestionToCollection');
 const populateDocumentSpy = jest.spyOn(databaseUtil, 'populateDocument');
+const getMostViewedCollectionsSpy = jest.spyOn(collectionService, 'getMostViewedCollections');
+const getMostPopularCollectionsSpy = jest.spyOn(collectionService, 'getMostPopularCollections');
+const getCollectionQuestionCountByIdSpy = jest.spyOn(
+  collectionService,
+  'getCollectionQuestionCountById',
+);
 
 describe('Collection Controller', () => {
   beforeEach(() => {
@@ -517,6 +523,265 @@ describe('Collection Controller', () => {
 
       expect(response.status).toBe(500);
       expect(response.text).toContain('Error when getting collections by id: Populate error');
+    });
+  });
+
+  describe('GET /getMostViewed', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should return most viewed collections with default limit', async () => {
+      const mockCollections = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a1'),
+          name: 'Popular Collection',
+          description: 'Most viewed',
+          username: 'user1',
+          questions: [],
+          isPrivate: false,
+          views: ['user1', 'user2', 'user3'],
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a2'),
+          name: 'Less Popular',
+          description: 'Fewer views',
+          username: 'user2',
+          questions: [],
+          isPrivate: false,
+          views: ['user1'],
+        },
+      ];
+
+      getMostViewedCollectionsSpy.mockResolvedValue(mockCollections as any);
+
+      const response = await supertest(app).get('/api/collection/getMostViewed');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(2);
+      expect(getMostViewedCollectionsSpy).toHaveBeenCalledWith(20);
+    });
+
+    test('should accept custom limit parameter', async () => {
+      const mockCollections = [
+        {
+          _id: new mongoose.Types.ObjectId(),
+          name: 'Collection',
+          views: ['user1'],
+        },
+      ];
+
+      getMostViewedCollectionsSpy.mockResolvedValue(mockCollections as any);
+
+      const response = await supertest(app).get('/api/collection/getMostViewed?limit=5');
+
+      expect(response.status).toBe(200);
+      expect(getMostViewedCollectionsSpy).toHaveBeenCalledWith(5);
+    });
+
+    test('should handle invalid limit parameter', async () => {
+      getMostViewedCollectionsSpy.mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/collection/getMostViewed?limit=abc');
+
+      expect(response.status).toBe(200);
+      // Invalid limit should default to 20 (NaN becomes 20)
+      expect(getMostViewedCollectionsSpy).toHaveBeenCalledWith(20);
+    });
+
+    test('should return empty array when no collections exist', async () => {
+      getMostViewedCollectionsSpy.mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/collection/getMostViewed');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+    });
+
+    test('should return 500 if service throws error', async () => {
+      getMostViewedCollectionsSpy.mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).get('/api/collection/getMostViewed');
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error fetching most viewed collections');
+    });
+  });
+
+  describe('GET /getMostPopular', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should return most popular collections with default limit', async () => {
+      const mockQuestionId1 = new mongoose.Types.ObjectId();
+      const mockQuestionId2 = new mongoose.Types.ObjectId();
+
+      const mockCollections = [
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e94fc6e6a1'),
+          name: 'Large Collection',
+          description: 'Many questions',
+          username: 'user1',
+          questions: [mockQuestionId1, mockQuestionId2],
+          isPrivate: false,
+        },
+        {
+          _id: new mongoose.Types.ObjectId('65e9b58910afe6e6a2000000'),
+          name: 'Small Collection',
+          description: 'Few questions',
+          username: 'user2',
+          questions: [mockQuestionId1],
+          isPrivate: false,
+        },
+      ];
+
+      getMostPopularCollectionsSpy.mockResolvedValue(mockCollections as any);
+
+      const response = await supertest(app).get('/api/collection/getMostPopular');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(2);
+      expect(response.body[0].questions.length).toBeGreaterThan(response.body[1].questions.length);
+      expect(getMostPopularCollectionsSpy).toHaveBeenCalledWith(20);
+    });
+
+    test('should accept custom limit parameter', async () => {
+      const mockCollections = [
+        {
+          _id: new mongoose.Types.ObjectId(),
+          name: 'Collection',
+          questions: [new mongoose.Types.ObjectId()],
+        },
+      ];
+
+      getMostPopularCollectionsSpy.mockResolvedValue(mockCollections as any);
+
+      const response = await supertest(app).get('/api/collection/getMostPopular?limit=10');
+
+      expect(response.status).toBe(200);
+      expect(getMostPopularCollectionsSpy).toHaveBeenCalledWith(10);
+    });
+
+    test('should handle invalid limit parameter', async () => {
+      getMostPopularCollectionsSpy.mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/collection/getMostPopular?limit=invalid');
+
+      expect(response.status).toBe(200);
+      // Invalid limit should default to 20
+      expect(getMostPopularCollectionsSpy).toHaveBeenCalledWith(20);
+    });
+
+    test('should return empty array when no collections exist', async () => {
+      getMostPopularCollectionsSpy.mockResolvedValue([]);
+
+      const response = await supertest(app).get('/api/collection/getMostPopular');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([]);
+    });
+
+    test('should return 500 if service throws error', async () => {
+      getMostPopularCollectionsSpy.mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app).get('/api/collection/getMostPopular');
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error fetching most popular collections');
+    });
+  });
+
+  describe('GET /getCollectionQuestionCountById/:collectionId', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    test('should return question count for a collection', async () => {
+      getCollectionQuestionCountByIdSpy.mockResolvedValue(5);
+
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd')
+        .query({ username: 'test_user' });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ count: 5 });
+      expect(getCollectionQuestionCountByIdSpy).toHaveBeenCalledWith(
+        '65e9b58910afe6e94fc6e6dd',
+        'test_user',
+      );
+    });
+
+    test('should return 0 for collection with no questions', async () => {
+      getCollectionQuestionCountByIdSpy.mockResolvedValue(0);
+
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd')
+        .query({ username: 'test_user' });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ count: 0 });
+    });
+
+    test('should handle missing username parameter', async () => {
+      // Username is optional in the schema, service gets called with undefined
+      getCollectionQuestionCountByIdSpy.mockResolvedValue(5);
+
+      const response = await supertest(app).get(
+        '/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd',
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ count: 5 });
+      expect(getCollectionQuestionCountByIdSpy).toHaveBeenCalledWith(
+        '65e9b58910afe6e94fc6e6dd',
+        undefined, // username is undefined when not provided
+      );
+    });
+
+    test('should return 404 when missing collectionId', async () => {
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/')
+        .query({ username: 'test_user' });
+
+      expect(response.status).toBe(404);
+    });
+
+    test('should return 500 if service returns error', async () => {
+      getCollectionQuestionCountByIdSpy.mockResolvedValue({
+        error: 'Collection not found',
+      } as any);
+
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd')
+        .query({ username: 'test_user' });
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Error when getting collection question count by id');
+    });
+
+    test('should return 500 if service throws error', async () => {
+      getCollectionQuestionCountByIdSpy.mockRejectedValue(new Error('Database error'));
+
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd')
+        .query({ username: 'test_user' });
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Database error');
+    });
+
+    test('should return 500 for private collection accessed by non-owner', async () => {
+      getCollectionQuestionCountByIdSpy.mockResolvedValue({
+        error: 'Collection is private',
+      } as any);
+
+      const response = await supertest(app)
+        .get('/api/collection/getCollectionQuestionCountById/65e9b58910afe6e94fc6e6dd')
+        .query({ username: 'other_user' });
+
+      expect(response.status).toBe(500);
+      expect(response.text).toContain('Collection is private');
     });
   });
 });
