@@ -66,6 +66,7 @@ const userController = (socket: FakeSOSocket) => {
       });
       res.status(200).json(result);
     } catch (error) {
+      console.log(`error ${error}`);
       res.status(500).send(`Error when saving user: ${error}`);
     }
   };
