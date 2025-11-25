@@ -37,7 +37,7 @@ const useAuthCallback = () => {
           // do nothing, object is null and we will null check it
         }
 
-        let dbUser;
+        let dbUser = null;
         if (existing == null) {
           // user does not exist, create user
           try {
