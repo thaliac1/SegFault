@@ -9,7 +9,7 @@ import { getUserByUsername, createUser, loginUser } from '../services/userServic
  * Custom hook for handling an Auth0 login/signup callback.
  */
 const useAuthCallback = () => {
-  const { user, isAuthenticated, isLoading } = useAuth0();
+  const { user, isAuthenticated, logout, isLoading } = useAuth0();
   const navigate = useNavigate();
   const { setUser } = useLoginContext();
 
@@ -40,7 +40,18 @@ const useAuthCallback = () => {
         let dbUser;
         if (existing == null) {
           // user does not exist, create user
-          dbUser = await createUser({ username, password: user.sub });
+          try {
+            dbUser = await createUser({ username, password: user.sub });
+          } catch (error) {
+            if (error) {
+              // user could not be registered, show error and redirect to root
+              alert(error);
+              setUser(null);
+              logout({
+                returnTo: window.location.origin,
+              });
+            }
+          }
         } else {
           // user does exist, login with Auth0 credential
           dbUser = await loginUser({ username, password: user.sub });

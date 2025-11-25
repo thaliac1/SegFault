@@ -6,6 +6,7 @@ import {
   UserByUsernameRequest,
   FakeSOSocket,
   UpdateBiographyRequest,
+  AIAnswerResponse,
 } from '../types/types';
 import {
   deleteUserByUsername,
@@ -16,6 +17,7 @@ import {
   saveUser,
   updateUser,
 } from '../services/user.service';
+import queryAI from '../services/ai.service';
 
 const userController = (socket: FakeSOSocket) => {
   const router: Router = express.Router();
@@ -34,6 +36,22 @@ const userController = (socket: FakeSOSocket) => {
       dateJoined: new Date(),
       biography: requestUser.biography ?? '',
     };
+
+    // ensure username is not profane
+    const aiResponse: AIAnswerResponse = await queryAI(
+      `Simply provide true if this username contains profanity, or false if not. Username: ${user.username}`,
+    );
+    if ('error' in aiResponse) {
+      res
+        .status(500)
+        .send(`Error when screening username for profanity with AI: ${aiResponse.error}`);
+      return;
+    }
+
+    if (aiResponse.response == 'true') {
+      res.status(400).send(`Username contains profanity`);
+      return;
+    }
 
     try {
       const result = await saveUser(user);
