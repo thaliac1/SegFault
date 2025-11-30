@@ -2,24 +2,12 @@
  * Test utility functions for Cypress tests
  * Provides shared helper functions for common test patterns like authentication, navigation, and data setup
  */
-
 /**
  * Logs in a user by visiting the login page and entering credentials
+ * Handles case where user might already exist from previous tests
  * @param username - The username to log in with
- * @param password - The password to log in with (defaults to 'password123')
+ * @param password - The password to log in with (defaults to 'securePass123!')
  */
-// export const loginUser = (
-//   username: string,
-//   password: string = "securePass123!"
-// ) => {
-//   cy.visit("http://localhost:4530/oldlogin");
-//   cy.contains("Welcome to SegFault!");
-//   cy.get("#username-input").type(username);
-//   cy.get("#password-input").type(password);
-//   cy.contains("Submit").click();
-//   // Wait for redirect to home page
-//   cy.url().should("include", "/home");
-// };
 export const loginUser = (
   username: string,
   password: string = "securePass123!"
@@ -29,16 +17,28 @@ export const loginUser = (
   cy.contains("Sign up").click();
   cy.get("#username-input").type("test");
   cy.get("#password-input").type("test");
-  cy.get('input[placeholder="Confirm your password"]').type("test"); // confirm
+  cy.get('input[placeholder="Confirm your password"]').type("test");
   cy.contains("Submit").click();
-  cy.url().should("include", "/home");
-  cy.contains("Log out").click();
+
+  // Wait a bit for either redirect or error
+  cy.wait(1000);
+
+  // Check if we're on /home (signup succeeded) or still on /signup (user exists)
+  cy.url().then((url) => {
+    if (url.includes('/home')) {
+      // Signup succeeded, logout to prepare for actual login
+      cy.contains("Log out").click();
+    }
+    // If still on /signup, user already exists, just continue to login
+  });
+
+  // Now login with the actual credentials
   cy.visit("http://localhost:4530/oldlogin");
   cy.contains("Welcome to SegFault!");
   cy.get("#username-input").type(username);
   cy.get("#password-input").type(password);
   cy.contains("Submit").click();
-  cy.url().should("include", "/home");
+  cy.url({ timeout: 10000 }).should("include", "/home");
 };
 
 /**
@@ -54,9 +54,11 @@ export const seedDatabase = () => {
  * Clears the database
  */
 export const cleanDatabase = () => {
-  return cy.exec(
-    "npx ts-node ../server/seedData/deleteDB.ts " + Cypress.env("MONGODB_URI")
-  );
+  return cy.exec("npx ts-node ../server/seedData/deleteDB.ts", {
+    env: {
+      MONGODB_URI: Cypress.env("MONGODB_URI"),
+    },
+  });
 };
 
 /**

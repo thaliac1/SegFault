@@ -34,6 +34,6 @@ describe("Cypress Tests to verify admin page loads", () => {
     cy.contains("Log out").click();
 
     loginUser("user123");
-    cy.contains("Admin").should("not.be.visible");
+    cy.contains("Admin").should("not.exist");
   });
 });

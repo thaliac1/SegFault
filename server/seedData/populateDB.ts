@@ -21,6 +21,10 @@ import CommunityModel from '../models/community.model';
 import CollectionModel from '../models/collection.model';
 import collectionsResolver from './resolvers/collection';
 
+import AggregateUserModel from '../models/aggregateUser.model';
+import AggregateQuestionModel from '../models/aggregateQuestion.model';
+import AggregateAnswerModel from '../models/aggregateAnswer.model';
+
 // Compute the import order based on dependencies
 const IMPORT_ORDER = computeImportOrder(collectionDependencies);
 
@@ -56,6 +60,18 @@ const collectionMapping = {
   collection: {
     model: CollectionModel,
     resolver: collectionsResolver,
+  },
+  aggregateUser: {
+    model: AggregateUserModel,
+    resolver: identityResolver, // or custom if you need
+  },
+  aggregateQuestion: {
+    model: AggregateQuestionModel,
+    resolver: identityResolver,
+  },
+  aggregateAnswer: {
+    model: AggregateAnswerModel,
+    resolver: identityResolver,
   },
 };
 
