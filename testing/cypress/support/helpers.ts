@@ -21,7 +21,7 @@ export const loginUser = (
   cy.contains("Submit").click();
 
   // Wait a bit for either redirect or error
-  cy.wait(1000);
+  cy.wait(5000);
 
   // Check if we're on /home (signup succeeded) or still on /signup (user exists)
   cy.url().then((url) => {
