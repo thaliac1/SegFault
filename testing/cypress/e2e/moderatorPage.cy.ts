@@ -20,6 +20,6 @@ describe("Cypress Tests to verify moderator page loads", () => {
     cy.contains("Log out").click();
 
     loginUser("user123");
-    cy.contains("Moderator").should("not.be.visible");
+    cy.contains("Moderator").should("not.exist");
   });
 });
