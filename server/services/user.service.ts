@@ -108,6 +108,7 @@ export const loginUser = async (loginCredentials: UserCredentials): Promise<User
   const { username, password } = loginCredentials;
 
   try {
+    // Find user matching provided login credentials in database
     const user: SafeDatabaseUser | null = await UserModel.findOne({ username, password }).select(
       '-password',
     );
@@ -116,27 +117,16 @@ export const loginUser = async (loginCredentials: UserCredentials): Promise<User
       throw Error('Authentication failed');
     }
 
-    // Get aggregate of active users for today's date
+    // Get aggregate of active users for today's date and add the user logging in to the activeUsers array
     const today = dayjs().format('YYYY-MM-DD');
     let aggregateResult: DatabaseAggregateUser | null = await AggregateUserModel.findOneAndUpdate(
       { date: today },
+      { $addToSet: { activeUsers: username } },
       { upsert: true, new: true },
     );
 
     if (!aggregateResult) {
-      throw Error('Error while logging active users');
-    }
-
-    // if username not already in active users, add it
-    if (aggregateResult.activeUsers == null || !aggregateResult.activeUsers.includes(username)) {
-      aggregateResult = await AggregateUserModel.findOneAndUpdate(
-        { date: today },
-        { $addToSet: { activeUsers: username } },
-        { upsert: true, new: true },
-      );
-    }
-
-    if (!aggregateResult) {
+      console.log('user err');
       throw Error('Error while logging active users');
     }
 
