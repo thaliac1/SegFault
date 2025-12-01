@@ -1,5 +1,14 @@
 import { AnswerImport, CollectionImport, QuestionImport } from '../types/populate';
-import { User, Comment, Tag, Message, Community } from '../types/types';
+import {
+  User,
+  Comment,
+  Tag,
+  Message,
+  Community,
+  AggregateAnswer,
+  AggregateQuestion,
+  AggregateUser,
+} from '../types/types';
 
 /**
  * Maps collections to their dependencies to ensure proper reference resolution.
@@ -15,6 +24,9 @@ export const collectionDependencies = {
   question: ['tag', 'comment', 'answer', 'community'],
   community: [],
   collection: ['question'],
+  aggregateUser: [],
+  aggregateAnswer: [],
+  aggregateQuestion: [],
 } as const;
 
 export type CollectionName = keyof typeof collectionDependencies;
@@ -28,4 +40,7 @@ export type CollectionDocTypes = {
   message: Message;
   community: Community;
   collection: CollectionImport;
+  aggregateUser: AggregateUser;
+  aggregateAnswer: AggregateAnswer;
+  aggregateQuestion: AggregateQuestion;
 };

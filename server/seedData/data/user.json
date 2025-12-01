@@ -1,4 +1,18 @@
 {
+  "admin": {
+    "username": "admin",
+    "password": "admin",
+    "role": "admin",
+    "dateJoined": "2024-11-25T08:24:13Z",
+    "biography": "Admin user."
+  },
+  "moderator": {
+    "username": "moderator",
+    "password": "moderator",
+    "role": "moderator",
+    "dateJoined": "2024-11-25T08:24:13Z",
+    "biography": "Moderator user."
+  },
   "user123": {
     "username": "user123",
     "password": "securePass123!",

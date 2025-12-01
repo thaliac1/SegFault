@@ -21,7 +21,7 @@ const useAdminPage = () => {
       const numQuestionsFromDb = await getNumQuestions();
       const aggregateUser: DatabaseAggregateUser = await getNumUsers();
 
-      const prompt = `Give a 1-sentence status and a 1-sentence recommendation on how to improve user activity based on the following metrics. Do not preface the statements with anything, like 'Status:' or 'Recommendation:'. Answers in Database: ${numAnswersFromDb}, Questions in Database: ${numQuestionsFromDb}, New Users: ${aggregateUser.newUsers.length}, Active Users: ${aggregateUser.activeUsers.length}`;
+      const prompt = `Give a 1-sentence status and a 1-sentence recommendation on how to improve user activity based on the following metrics. Do not preface the statements with anything, like 'Status:' or 'Recommendation:'. Answers in Database: ${numAnswersFromDb}, Questions in Database: ${numQuestionsFromDb}, New Users: ${aggregateUser.newUsers?.length ?? 0}, Active Users: ${aggregateUser.activeUsers?.length ?? 0}}`;
       const resp: AIAnswerResponse = await queryAI(prompt);
       if ('error' in resp) {
         setAiResponse(`Error occurred fetching AI summary. ${resp.error}`);

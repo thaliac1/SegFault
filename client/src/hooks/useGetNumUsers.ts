@@ -11,8 +11,12 @@ const useGetNumUsers = () => {
 
   const getUsers = async () => {
     const userResult = await getNumUsers();
-    setNewUsers(userResult.newUsers.length.toString());
-    setActiveUsers(userResult.activeUsers.length.toString());
+    // Ensure arrays exist before accessing length
+    const newUsersCount = userResult.newUsers?.length ?? 0;
+    const activeUsersCount = userResult.activeUsers?.length ?? 0;
+
+    setNewUsers(newUsersCount.toString());
+    setActiveUsers(activeUsersCount.toString());
   };
 
   return {
