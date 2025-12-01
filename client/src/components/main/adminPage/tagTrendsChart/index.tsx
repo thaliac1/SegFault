@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import './index.css';
 import useTagTrends from '../../../../hooks/useTagTrends';
 import {
@@ -26,9 +25,7 @@ const TagTrendsChart = () => {
     fetchAllTags,
   } = useTagTrends();
 
-  useEffect(() => {
-    fetchAllTags();
-  }, [fetchAllTags]);
+  // ✅ REMOVED the useEffect - no auto-fetching!
 
   const handleTagChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const options = e.target.options;
@@ -44,6 +41,16 @@ const TagTrendsChart = () => {
     if (selected.length <= 5) {
       setSelectedTags(selected);
     }
+  };
+
+  // ✅ NEW: Combined button that loads tags AND trends
+  const handleLoadTrends = async () => {
+    // Fetch tags first if we don't have them
+    if (allTags.length === 0) {
+      await fetchAllTags();
+    }
+    // Then fetch trends
+    await fetchTrends(30);
   };
 
   return (
@@ -67,11 +74,9 @@ const TagTrendsChart = () => {
         <p className='help-text'>Hold Ctrl (Cmd on Mac) to select multiple tags</p>
       </div>
 
-      <button
-        onClick={() => fetchTrends(30)}
-        disabled={loading || selectedTags.length === 0}
-        className='load-data-btn'>
-        {loading ? 'Loading...' : 'Load Trends'}
+      {/* ✅ Button now fetches BOTH tags and trends */}
+      <button onClick={handleLoadTrends} disabled={loading} className='load-data-btn'>
+        {loading ? 'Loading...' : allTags.length === 0 ? 'Load Tags & Trends' : 'Load Trends'}
       </button>
 
       {errorMessage && <p className='error-message'>{errorMessage}</p>}
