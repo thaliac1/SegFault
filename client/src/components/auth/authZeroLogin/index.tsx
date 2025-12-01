@@ -37,7 +37,7 @@ const AuthZeroLogin = () => {
       aria-label="The landing page for SegFault. 
     In the center of the screen, it reads 'Welcome to SegFault!'
     Below, it says 'To get started, login with Auth0 below'.
-    A gray 'Log In' button beneath can be pressed to log in with a third-party."
+    A purple 'Log In' button beneath can be pressed to log in with a third-party."
       className='container'>
       <h2>Welcome to SegFault!</h2>
       <button className='login-button' onClick={() => loginWithRedirect()}>
